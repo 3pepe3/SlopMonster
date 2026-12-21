@@ -19,7 +19,7 @@ For an automated run with an authenticated Codex CLI, follow the [native rewrite
 python3 tools/deslop.py rewrite examples/deployment.md --to en,fr,es --context technical --glossary examples/technical-terms.toml
 ```
 
-Check the review report before handing over the editions. Flag unresolved drafts. Never trade a technical step for a better score. For example, deploying an application to staging does not imply a requirement to test it there.
+Check the review report before handing over the editions. Preserve time relationships. In French, `RDV à 18h` sets a start time of 6 pm. The phrase `RDV dans 2h` means the appointment starts in two hours. Flag unresolved drafts. Never trade a technical step for a better score. For example, deploying an application to staging does not imply a requirement to test it there.
 
 ## Review editions and revisions
 
@@ -78,7 +78,7 @@ Read the brief and draft first. For a PDF or DOCX résumé, use `python3 tools/d
 
 ## Set up the skill or local transcription
 
-For an isolated preview of this version, use the [source setup](docs/releases.md#try-this-source-in-codex). The installer downloads a tag. When someone wants to pick features in a terminal, give them the [interactive installer](tools/install_tui.py) command from a checkout containing it.
+For an isolated preview of this version, use the [source setup](docs/releases.md#try-this-source-in-codex). Use Python 3.11 or newer. The [release installer](tools/install_release.py) downloads a tag from this fork. Follow the [update guide](docs/releases.md#update-or-select-an-exact-version) for a managed copy. When someone wants to pick features in a terminal, give them the [interactive installer](tools/install_tui.py) command from a checkout containing it.
 
 ```bash
 python3.12 tools/install_tui.py

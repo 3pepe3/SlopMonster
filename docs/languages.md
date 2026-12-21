@@ -39,7 +39,7 @@ python3 tools/deslop.py compare --lang es "$work/antes.txt" "$work/despues.txt"
 
 ## Compare schedules
 
-A French event starting at `21h20` starts at `9:20 pm` on a 12-hour clock. The comparison also recognizes `18h` as `6 pm`. Use `--lang fr` for French originals in `compare`. The [native rewrite guide](native-rewrite.md#keep-the-local-way-of-writing-time) explains durations.
+A French event starting at `21h20` starts at `9:20 pm` on a 12-hour clock. The comparison also recognizes `18h` as `6 pm`. Use `--lang fr` for French originals in `compare`. In `RDV à 18h`, the appointment starts at 6 pm. In `RDV dans 2h`, it starts in two hours. [More schedule examples](native-rewrite.md#keep-the-local-way-of-writing-time)
 
 ## Choose a context
 

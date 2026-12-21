@@ -1,6 +1,6 @@
 # Review a draft before sending it
 
-These commands run from the source checkout. The published v0.3.0 package predates this guide. Use Python 3.11 or newer. The optional model pass sends your text to Codex. The other review commands work offline.
+Run these commands from the [v0.4.0 package](releases.md#download-a-copy) or a checkout with Python 3.11 or newer. The optional model pass sends your text to Codex. The other review commands work offline.
 
 ## Check what changed
 
@@ -30,7 +30,7 @@ python3 tools/deslop.py multilingual examples/gate-sample.txt examples/gate-samp
 python3 tools/deslop.py multilingual en.md fr.md es.md --fr fr-CA --es es-MX --context blog --format json
 ```
 
-Supply English first, French second and Spanish third. Use `--fr fr|fr-FR|fr-CA` and `--es es|es-419|es-ES|es-MX` for regional advice. The command compares each translation with English. It checks ordered lists of quantities, units, dates, terms, named roles, links and placeholders. It recognizes common equivalents such as `Friday`, `vendredi` and `viernes`. A reordered list or localized URL can warrant review even when the translation is right. Inspect decimal separators, exceptions and which amount belongs to which item. A matching list cannot establish that the translations mean the same thing.
+Supply English first, French second and Spanish third. Use `--fr fr|fr-FR|fr-CA` and `--es es|es-419|es-ES|es-MX` for regional advice. The command compares the French and Spanish editions with English. It checks ordered lists of quantities, units, dates, terms, named roles, links and placeholders. It recognizes common equivalents such as `Friday`, `vendredi` and `viernes`. A reordered list or localized URL can warrant review even when the wording is right. Inspect decimal separators, exceptions and which amount belongs to which item. A matching list cannot establish that the editions mean the same thing.
 
 ## Learn your voice locally
 
@@ -78,7 +78,7 @@ Exit 0 means no blocking finding. Exit 1 asks for review after a scored finding,
 
 ## Annotate a pull request
 
-Use the [composite action](../action.yml) from a trusted checkout. Pin its published commit when available. Replace the placeholder below with the full commit ID containing the action. The base must be available locally. Use read-only repository permissions and a pull request event.
+Use the [composite action](../action.yml) from a trusted checkout. For a fixed revision, replace `v0.4.0` with the full commit ID for that tag. The base must be available locally. Use read-only repository permissions and a pull request event.
 
 ```yaml
 permissions:
@@ -87,7 +87,7 @@ steps:
   - uses: actions/checkout@v4
     with:
       fetch-depth: 0
-  - uses: 3pepe3/SlopMonster@FULL_COMMIT_ID
+  - uses: 3pepe3/SlopMonster@v0.4.0
     with:
       base: ${{ github.event.pull_request.base.sha }}
       lang: auto
@@ -111,6 +111,8 @@ Configure the client to launch the virtual environment's Python with the absolut
 python3 tools/export_rules.py > writing-rules.mjs
 python3 tools/export_rules.py --check writing-rules.mjs
 ```
+
+If your sync script reads Python source expressions directly, switch it to the exported data. Version 0.4.0 stores the English three-part list pattern in a named constant.
 
 The [exporter](../tools/export_rules.py) builds the JavaScript data module from Python's scoring rules. The check compares the exported data with an existing module and ignores its licence header. Exit 1 indicates drift and 2 means the file could not be read. Run the consumer's behavioral tests too. Equal data alone cannot check a JavaScript implementation.
 

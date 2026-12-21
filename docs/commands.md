@@ -2,7 +2,7 @@
 
 [SlopMonster](../README.md) · [Codex prompts and worked examples](workflows.md) · [Runnable offline demo](../examples/try-workflows.sh) · [Worked review and CI setup](review-and-ci.md)
 
-Run from the checkout root with Python 3. Most commands run locally with the Python standard library. PDF extraction also needs Poppler’s `pdftotext` on PATH. To transcribe audio, install the optional audio dependencies and provide a local Whisper model. If you already have word-timed JSON, you can compare a rehearsal and export captions with standard Python. The reader, cleanse and native rewrite commands use an authenticated Codex CLI. In examples below, filenames such as `draft.md` stand for your own documents. Use `python3 tools/deslop.py COMMAND --help` for a subcommand, or omit `COMMAND` for scorer help.
+Run from the checkout root with Python 3.11 or newer. Most commands run locally with the Python standard library. PDF extraction also needs Poppler’s `pdftotext` on PATH. To transcribe audio, install the optional audio dependencies and provide a local Whisper model. If you already have word-timed JSON, you can compare a rehearsal and export captions with standard Python. An authenticated Codex CLI handles reader tests, independent edits and native rewrites. The optional `review --suggest` pass also sends text to Codex. In examples below, filenames such as `draft.md` stand for your own documents. Use `python3 tools/deslop.py COMMAND --help` for a subcommand, or omit `COMMAND` for scorer help.
 
 ## Write native editions
 
@@ -132,7 +132,7 @@ Use `python3 tools/install_release.py [VERSION]` for a tagged Codex installation
 
 ## Verification
 
-Run `bash tests/run_offline.sh` from the repository root for the [same checks as CI](../tests/run_offline.sh). Use Bash, Python 3.11 or newer, Git and Poppler with `pdftotext` on PATH. The individual commands follow.
+Run `bash tests/run_offline.sh` from the repository root for the [offline checks used in CI](../tests/run_offline.sh). Use Bash, Python 3.11 or newer, Git and Poppler with `pdftotext` on PATH. The individual commands follow.
 
 ```bash
 python3 tests/test_deslop.py
@@ -161,5 +161,7 @@ done
 ```
 
 The suites cover the writing and export commands. Installer tests also exercise release selection, model verification and keyboard navigation through review and cancellation. The sample and all documentation pages should report 6/6. [CI workflow](../.github/workflows/slop.yml) · [Score CLI](../tools/deslop.py) · [Copy extraction](../tools/slopmonster/copy_input.py)
+
+CI also runs the [local action](../action.yml) on a staged French sample and tests a real [MCP session](editorial-review.md#connect-a-local-mcp-client) after installing the optional SDK. Tag builds match the CLI version to the tag.
 
 After editing the model prompt, `python3 tests/test_preservation.py` runs six **live Codex calls** on synthetic drafts. It checks that clean versions come back verbatim and that each paired version loses only its added opener. [Preservation cases](../tests/test_preservation.py)
