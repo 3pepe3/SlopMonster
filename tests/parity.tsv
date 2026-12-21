@@ -1,0 +1,34 @@
+context	expected	en	fr	es
+general	clean	You get a written quote before work begins.	Vous recevez un devis écrit avant le début des travaux.	Recibes un presupuesto por escrito antes de que empiecen las obras.
+general	clean	This button lets you download the receipt.	Ce bouton vous permet de télécharger le reçu.	Este botón te permite descargar el recibo.
+general	clean	The trip takes two days.	Le voyage dure deux jours.	El viaje dura dos días.
+general	clean	Avoid rush hour.	Évitez les heures de pointe.	Evita las horas punta.
+general	phrases	The result? We saved a day.	Le résultat ? Nous avons gagné une journée.	¿El resultado? Ahorramos un día.
+general	pairing	Four groups check the form. The fifth is optional.	Quatre groupes vérifient le formulaire. Le cinquième est facultatif.	Cuatro grupos revisan el formulario. El quinto es opcional.
+email	clean	Please return the signed form by Friday.	Merci de renvoyer le formulaire signé au plus tard vendredi.	Por favor, devuelve el formulario firmado a más tardar el viernes.
+email	clean	Can you confirm the price of €90?	Pouvez-vous confirmer le prix de 90 € ?	¿Puedes confirmar el precio de 90 €?
+email	clean	The guide can help you choose a file.	Le guide vous aide à choisir un fichier.	La guía te ayuda a elegir un archivo.
+email	phrases	Ready to get started?	Prêt à commencer ?	¿Listo para empezar?
+email	punctuation	Please send the draft — even a short one — today.	Envoyez le texte — même court — aujourd’hui.	Envía el texto —aunque sea breve— hoy.
+cv	clean	I helped the team migrate billing to PostgreSQL.	J’ai aidé l’équipe à migrer la facturation vers PostgreSQL.	Ayudé al equipo a migrar la facturación a PostgreSQL.
+cv	clean	I optimized the database queries.	J’ai optimisé les requêtes de la base de données.	Optimicé las consultas de la base de datos.
+cv	clean	I trained six new colleagues in March.	J’ai formé six collègues en mars.	En marzo formé a seis compañeros nuevos.
+cv	proof	Supported 500 customers.	Assistance à 500 clients.	Atendí a 500 clientes.
+cv	vocab	I built a world-class team.	J’ai formé une équipe de classe mondiale.	Formé un equipo de clase mundial.
+technical	clean	The motor has a power rating of 90 kW.	La puissance du moteur est de 90 kW.	La potencia del motor es de 90 kW.
+technical	clean	Consumption rises as the temperature falls.	La consommation augmente quand la température baisse.	A medida que baja la temperatura, aumenta el consumo.
+technical	clean	Unlock the screen.	Débloquez l’écran.	Desbloquea la pantalla.
+technical	clean	The fluid boils at 80 °C.	Le fluide bout à 80 °C.	El fluido hierve a 80 °C.
+technical	proof	Used by 10,000 users.	Adopté par 10 000 utilisateurs.	Lo usan 10.000 usuarios.
+technical	vocab	A game-changing interface.	Une interface révolutionnaire.	Una interfaz revolucionaria.
+blog	clean	We took the train at noon.	Nous avons pris le train à midi.	Tomamos el tren al mediodía.
+blog	clean	In conclusion, the bus costs less.	En conclusion, le bus coûte moins cher.	En conclusión, el autobús cuesta menos.
+blog	clean	The view changes after the bridge.	Le paysage change après le pont.	El panorama cambia después del puente.
+blog	rhythm	Fast, simple and built to last.	Rapide, simple et conçu pour durer.	Rápido, simple y hecho para durar.
+blog	phrases	Here's the thing. We missed the train.	La vérité, c’est que nous avons raté le train.	La verdad es que perdimos el tren.
+marketing	clean	Get your quote in writing.	Recevez votre devis par écrit.	Recibe tu presupuesto por escrito.
+marketing	clean	We cut the fabric to your measurements.	Nous coupons le tissu sur mesure.	Cortamos la tela a medida.
+marketing	clean	Download the price list.	Téléchargez la grille tarifaire.	Descarga la lista de precios.
+marketing	phrases	Click here.	Cliquez ici.	Haz clic aquí.
+marketing	vocab	A seamless platform.	Une plateforme innovante.	Una plataforma innovadora.
+marketing	proof	Trusted by 500 customers.	500 clients nous font confiance.	500 clientes confían en nosotros.

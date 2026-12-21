@@ -2,6 +2,20 @@
 
 A tag identifies the same source files each time you download them. Version `v0.2.0` includes the interactive installer and Whisper model selection. [Version history](https://github.com/3pepe3/SlopMonster/tags) · [Release notes](../CHANGELOG.md)
 
+## Try this source in Codex
+
+The tagged v0.2.0 skill predates multilingual scoring. To try the extracted source without replacing an installed skill, run the following from its root on Linux or macOS. This creates a separate Codex home. Keep the source directory in place while using the link.
+
+```bash
+preview=$(mktemp -d)
+mkdir -p "$preview/skills"
+ln -s "$PWD" "$preview/skills/slopmonster"
+python3 "$preview/skills/slopmonster/tools/deslop.py" --lang fr examples/gate-sample.fr.txt
+CODEX_HOME="$preview" codex
+```
+
+A fresh home may require a separate login. For scoring alone, use the [offline commands](languages.md) directly. Do not run a tag update against a source link.
+
 ## Interactive setup
 
 From a checkout that includes [the terminal installer](../tools/install_tui.py), run the command below on Linux or macOS with Python 3.11 or newer and curses support. Use a terminal at least 40 columns wide and 9 rows high. The TUI runs from the checkout. Selecting **Codex skill** installs the chosen published tag. The v0.1.0 archive predates the TUI and includes the [tagged install command](#install-the-skill-in-codex).

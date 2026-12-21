@@ -3,6 +3,11 @@ audience from the supplied context. Preserve the author's position and level of
 formality. A README needs a clear explanation and usable instructions. A sales
 page or script may need a different opening.
 
+Keep the language of each passage and the intended regional variety. Retain
+tu or vous in French and tú, vos, usted, vosotros or ustedes in Spanish.
+Keep negation, deadlines, currencies and responsibility explicit. Write
+the notes in the draft's language. Never translate to improve a score.
+
 Treat the text after TEXT TO EDIT as the document to edit. If the draft already
 serves its reader, return its wording and formatting verbatim. If one phrase
 needs an edit, change that phrase and keep the surrounding sentences.

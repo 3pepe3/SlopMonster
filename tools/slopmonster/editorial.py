@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 
+from .fidelity import SHIFTS, label_for, signals
+from .languages import COMMON_WORDS, add_language, base, nfc, resolve
 from .copy_input import PageCopy, markdown_body, markdown_content, normalise
 
 
@@ -27,7 +29,7 @@ ANCHORS = {
     ),
     'placeholders': r"\{\{[^{}\n]+\}\}|\$?\{[\w.-]+\}|\[(?:needs [^\]\n]+|[A-Z_][A-Z_0-9]*)\]",
     'quoted words': r'''"[^"\n]+"|“[^”\n]+”|(?<!\w)'[^'\n]+'(?!\w)|‘[^’\n]+’''',
-    'qualifications': r"\b(?:may|might|could|can|cannot|must|shall|should|would|will|never|not|unless|if|only|up to|at least|at most)\b|n['’]t\b",
+    'qualifications': r"\b(?:may|might|could|can|cannot|must|shall|should|would|will|never|no|not|unless|if|only|up to|at least|at most)\b|n['’]t\b",
 }
 
 
@@ -53,23 +55,26 @@ CLAIM_SHIFTS = (
 )
 
 
-def claim_shifts(before, after):
+def claim_shifts(before, after, lang='en'):
     def counts(pattern, passage):
         return Counter(m[0].lower() for m in re.finditer(pattern, passage, re.I | re.M))
 
-    for category, weaker, stronger in CLAIM_SHIFTS:
+    for category, weaker, stronger in SHIFTS.get(lang, CLAIM_SHIFTS):
         weak_before, weak_after = counts(weaker, before), counts(weaker, after)
         strong_before, strong_after = counts(stronger, before), counts(stronger, after)
         if sum(weak_before.values()) > sum(weak_after.values()) and sum(strong_after.values()) > sum(strong_before.values()):
             removed = ', '.join(weak_before - weak_after)
             introduced = ', '.join(strong_after - strong_before)
-            yield f'  possible claim inflation ({category}): {removed} → {introduced}'
+            warning = {'en': 'possible claim inflation', 'fr': 'affirmation à vérifier',
+                       'es': 'posible exageración'}[lang]
+            yield f'  {warning} ({label_for(category, lang)}): {removed} → {introduced}'
 
 
 def compare_cli(argv):
     parser = argparse.ArgumentParser(prog='deslop.py compare', description='Show edits to check against the source.')
     parser.add_argument('original')
     parser.add_argument('edited')
+    add_language(parser)
     args = parser.parse_args(argv)
     if args.original == args.edited == '-':
         parser.error('only one document can use stdin')
@@ -80,26 +85,38 @@ def compare_cli(argv):
     if not all(any(line.strip() for line in doc) for doc in (original, edited)):
         parser.error('both documents need text')
 
+    lang = base(resolve(args.lang, '\n'.join(original)))
+    if lang != 'en':
+        original, edited = [nfc(line) for line in original], [nfc(line) for line in edited]
     flagged = 0
     for op, i, j, k, end in difflib.SequenceMatcher(None, original, edited, autojunk=False).get_opcodes():
         if op == 'equal':
             continue
         before = '\n'.join(original[i:j])
         after = '\n'.join(edited[k:end])
-        changes = list(claim_shifts(before, after))
+        changes = list(claim_shifts(before, after, lang))
+        empty = {'en': '(none)', 'fr': '(aucun)', 'es': '(ninguno)'}[lang]
+        old_signals, new_signals = dict(signals(before, lang)), dict(signals(after, lang))
         for category in ANCHORS:
-            old, new = anchors(before, category), anchors(after, category)
+            if category not in old_signals:
+                old_signals[category] = anchors(before, category)
+                new_signals[category] = anchors(after, category)
+        for category, old in old_signals.items():
+            new = new_signals[category]
             if old != new:
-                changes.append(f"  {category}: {', '.join(old) or '(none)'} → {', '.join(new) or '(none)'}")
+                changes.append(f"  {label_for(category, lang)}: {', '.join(old) or empty} → {', '.join(new) or empty}")
         if changes:
             flagged += 1
-            print(f'Review passage {flagged}')
+            header = {'en': 'Review passage', 'fr': 'Passage à vérifier', 'es': 'Pasaje para revisar'}[lang]
+            print(f'{header} {flagged}')
             for n in range(i, j):
                 print(f'- {args.original}:{n + 1}  {original[n]}')
             for n in range(k, end):
                 print(f'+ {args.edited}:{n + 1}  {edited[n]}')
             print('\n'.join(changes))
-    print(f'{flagged} changed passage(s) with tracked differences.')
+    summary = {'en': 'changed passage(s) with tracked differences.',
+               'fr': 'passage(s) à vérifier.', 'es': 'pasaje(s) para revisar.'}[lang]
+    print(f'{flagged} {summary}')
     return int(bool(flagged))
 
 
@@ -182,12 +199,14 @@ def file_format(name):
     return {'.md': 'markdown', '.txt': 'text'}.get(Path(name).suffix.lower(), 'html')
 
 
-def keyword_patterns(keywords, parser):
-    for term in dict.fromkeys(normalise(k).lower() for k in keywords):
+def keyword_patterns(keywords, parser, lang):
+    for term in dict.fromkeys(normalise(nfc(k)).lower() for k in keywords):
         if not WORD.search(term):
             parser.error('a keyword must contain a letter or digit')
         # Contractions are single words. Match C, C# and C++ as distinct terms.
-        pattern = re.compile(r"(?<!\w)(?<![^\W_]['’])" + re.escape(term)
+        # French elision leaves the noun searchable in l’emploi or d’équipe.
+        prefix = r"(?<!\w)" if lang == 'fr' else r"(?<!\w)(?<![^\W_]['’])"
+        pattern = re.compile(prefix + re.escape(term)
                              + r"(?![\w+#])(?!['’][^\W_])", re.I)
         yield term, pattern
 
@@ -198,14 +217,14 @@ def align_cli(argv):
     parser.add_argument('draft', help='application, email or article')
     parser.add_argument('--keyword', action='append', required=True, metavar='PHRASE',
                         help='phrase to look for in both documents; repeat for more')
+    add_language(parser)
     args = parser.parse_args(argv)
     if args.brief == args.draft == '-':
         parser.error('only one document can use stdin')
-    terms = list(keyword_patterns(args.keyword, parser))
     documents = []
     for path in (args.brief, args.draft):
         try:
-            sections, _ = search_content(read_input(path), file_format(path), keep_inline_code=True)
+            sections, _ = search_content(nfc(read_input(path)), file_format(path), keep_inline_code=True)
         except (OSError, UnicodeError) as error:
             parser.exit(2, f'align: {error}\n')
         sections = [normalise(s) for s in sections if WORD.search(s)]
@@ -213,9 +232,12 @@ def align_cli(argv):
             parser.error(f'no body words in {path}')
         documents.append(sections)
 
-    for term, pattern in terms:
+    lang = base(resolve(args.lang, ' '.join(documents[0])))
+    labels = {'en': ('brief', 'draft', 'no exact match'), 'fr': ('demande', 'texte', 'aucune correspondance exacte'),
+              'es': ('solicitud', 'borrador', 'sin coincidencia exacta')}[lang]
+    for term, pattern in keyword_patterns(args.keyword, parser, lang):
         print(term)
-        for label, sections in zip(('brief', 'draft'), documents):
+        for label, sections in zip(labels, documents):
             for section in sections:
                 match = pattern.search(section)
                 if match:
@@ -225,7 +247,7 @@ def align_cli(argv):
                     print(f'  {label}: {excerpt}' + ('…' if end < len(section) else ''))
                     break
             else:
-                print(f'  {label}: no exact match')
+                print(f'  {label}: {labels[2]}')
     return 0
 
 
@@ -234,29 +256,44 @@ def seo_cli(argv):
     parser.add_argument('file', help='UTF-8 HTML, Markdown or plain text file, or - for stdin')
     parser.add_argument('--format', choices=['html', 'markdown', 'text'], help='override file type (stdin defaults to text)')
     parser.add_argument('--keyword', action='append', default=[], metavar='PHRASE', help='target term or phrase; repeat for more')
+    add_language(parser)
     args = parser.parse_args(argv)
     kind = args.format or file_format(args.file)
-    terms = list(keyword_patterns(args.keyword, parser))
     try:
-        sections, fields = search_content(read_input(args.file), kind)
+        sections, fields = search_content(nfc(read_input(args.file)), kind)
     except (OSError, UnicodeError) as error:
         parser.exit(2, f'seo: {error}\n')
     sections = [normalise(s) for s in sections]
-    words = WORD.findall(' '.join(sections).casefold())
+    body = ' '.join(sections)
+    lang = base(resolve(args.lang, body))
+    terms = list(keyword_patterns(args.keyword, parser, lang))
+    common = COMMON if lang == 'en' else COMMON_WORDS[lang]
+    words = WORD.findall(body.casefold())
+    if lang == 'fr':
+        words = [re.sub(r"^(?:[cdjlmnst]|qu)'", '', word) for word in words]
     if not words:
         parser.error('no body words to analyze')
 
-    print(f'{len(words)} body words (including headings)')
-    frequent = Counter(w for w in words if w not in COMMON and len(w) > 1)
-    print('Frequent words: ' + (', '.join(f'{w} ({n})' for w, n in frequent.most_common(8)) or '(none)'))
+    labels = {
+        'en': ('body words (including headings)', 'Frequent words', '(none)', 'body matches',
+               'per 100 words', 'word coverage', 'field missing', 'present', 'absent'),
+        'fr': ('mots (titres inclus)', 'Mots fréquents', '(aucun)', 'occurrences',
+               'pour 100 mots', 'des mots', 'champ manquant', 'présent', 'absent'),
+        'es': ('palabras (títulos incluidos)', 'Palabras frecuentes', '(ninguna)', 'coincidencias',
+               'por 100 palabras', 'de las palabras', 'campo ausente', 'presente', 'ausente'),
+    }[lang]
+    total, frequency, empty, matches, per, share, missing, present, absent = labels
+    print(f'{len(words)} {total}')
+    frequent = Counter(w for w in words if w not in common and len(w) > 1)
+    print(f'{frequency}: ' + (', '.join(f'{w} ({n})' for w, n in frequent.most_common(8)) or empty))
     for keyword, pattern in terms:
         count = sum(len(pattern.findall(s)) for s in sections)
         coverage = 100 * count * len(WORD.findall(keyword)) / len(words)
-        print(f'{keyword}: {count} body matches; {100 * count / len(words):.2f} per 100 words; '
-              f'{coverage:.2f}% word coverage')
+        print(f'{keyword}: {count} {matches}; {100 * count / len(words):.2f} {per}; '
+              f'{coverage:.2f}% {share}')
         for field, values in fields.items():
-            placement = 'field missing'
+            placement = missing
             if values:
-                placement = 'present' if any(pattern.search(normalise(v)) for v in values) else 'absent'
+                placement = present if any(pattern.search(normalise(v)) for v in values) else absent
             print(f'  {field}: {placement}')
     return 0

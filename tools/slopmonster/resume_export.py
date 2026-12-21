@@ -125,7 +125,10 @@ def extract(path):
 
 SECTION = re.compile(r'(?:professional summary|summary|profile|(?:professional |work |relevant )?experience|'
                      r'employment(?: history)?|work history|education|(?:technical )?skills|projects|certifications|'
-                     r'publications|languages|volunteering|awards)', re.I)
+                     r'publications|languages|volunteering|awards|profil|résumé|expériences?(?: professionnelles?)?|'
+                     r'formation|compétences(?: techniques)?|projets|langues|bénévolat|perfil(?: profesional)?|'
+                     r'experiencia(?: laboral| profesional)?|formación(?: académica)?|educación|habilidades|'
+                     r'competencias|proyectos|idiomas|certificaciones|voluntariado)', re.I)
 EMAIL = re.compile(r'[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}')
 PHONE = re.compile(r'(?<![\w+])\+?\(?\d[\d() .\-\u00a0]{5,}\d(?!\w)')
 URL = re.compile(r'https?://[^\s<>()\]]+', re.I)

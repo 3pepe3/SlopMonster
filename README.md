@@ -2,11 +2,23 @@
 
 ![The five SlopMonster mascots in a line-up, from the original five rule cards](docs/img/hero.png)
 
-**Turn AI-written copy into copy a human would ship.** SlopMonster is an English copy editor for Codex and a command-line scorer you can run on its own. Find the line that needs work, edit it, then check whether the edit changed a fact or a promise.
+**Turn AI-written copy into copy a human would ship.** SlopMonster is a copy editor for Codex and a command-line scorer you can run on its own. Score English, French or Spanish drafts and check what changed in a rewrite. Find the line that needs work, edit it, then check whether the edit changed a fact or a promise.
 
 Created by Jack Roberts. This fork keeps the original artwork and MIT licence. [Original SlopMonster](https://github.com/ItsssssJack/SlopMonster) · [MIT licence](LICENSE)
 
 ## Quick start
+
+**For French and Spanish, use the source in this branch or its extracted ZIP.** Run the following from the folder containing `tools/` with Python 3.11 or newer. The three examples should each score 6/6.
+
+```bash
+python3 tools/deslop.py examples/gate-sample.txt
+python3 tools/deslop.py --lang fr examples/gate-sample.fr.txt
+python3 tools/deslop.py --lang es examples/gate-sample.es.txt
+```
+
+[Choose a language, region and writing context](docs/languages.md) · [Try this source in Codex](docs/releases.md#try-this-source-in-codex)
+
+The v0.2.0 installer below fetches a published tag. That version predates the language options.
 
 ### Try it in Codex
 
@@ -44,15 +56,15 @@ Open a fresh Codex session, check that `slopmonster` appears in the skill list, 
 
 ### Try the scripts in a terminal
 
-Clone the project if you need a checkout. Run the scripts from its root with Python 3 (CI uses 3.11).
+Run from this source directory with Python 3 (CI uses 3.11).
 
 ```bash
-git clone https://github.com/3pepe3/SlopMonster
-cd SlopMonster
 python3 tools/deslop.py --lines --text 'We can streamline your review.'
+python3 tools/deslop.py --lang fr --lines --text 'Nous pouvons optimiser votre relecture.'
+python3 tools/deslop.py --lang es --lines --text 'Podemos optimizar tu revisión.'
 ```
 
-The command prints the flagged line and exits 1. Try a clean draft and then run the offline examples.
+Each command prints the flagged line and exits 1. Try a clean draft and then run the offline examples.
 
 ```bash
 python3 tools/deslop.py --text 'Please send the signed form by Friday.'
