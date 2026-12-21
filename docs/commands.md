@@ -2,7 +2,11 @@
 
 [SlopMonster](../README.md) · [Codex prompts and worked examples](workflows.md) · [Runnable offline demo](../examples/try-workflows.sh) · [Worked review and CI setup](review-and-ci.md)
 
-Run from the checkout root with Python 3. Most commands run locally with the Python standard library. PDF extraction also needs Poppler’s `pdftotext` on PATH. To transcribe audio, install the optional audio dependencies and provide a local Whisper model. If you already have word-timed JSON, you can compare a rehearsal and export captions with standard Python. The reader and cleanse use an authenticated Codex CLI. In examples below, filenames such as `draft.md` stand for your own documents. Use `python3 tools/deslop.py COMMAND --help` for a subcommand, or omit `COMMAND` for scorer help.
+Run from the checkout root with Python 3. Most commands run locally with the Python standard library. PDF extraction also needs Poppler’s `pdftotext` on PATH. To transcribe audio, install the optional audio dependencies and provide a local Whisper model. If you already have word-timed JSON, you can compare a rehearsal and export captions with standard Python. The reader, cleanse and native rewrite commands use an authenticated Codex CLI. In examples below, filenames such as `draft.md` stand for your own documents. Use `python3 tools/deslop.py COMMAND --help` for a subcommand, or omit `COMMAND` for scorer help.
+
+## Write native editions
+
+Use `python3 tools/deslop.py rewrite article.md --to en,fr,es --context technical` to prepare independent editions. The [native rewrite guide](native-rewrite.md) lists the source and regional options, glossary format, protected material, model calls and exit codes.
 
 ## Editorial review
 
@@ -136,6 +140,7 @@ python3 tests/test_languages.py
 python3 tests/test_multilingual.py
 python3 tests/test_parity.py
 python3 tests/test_meaning.py
+python3 tests/test_rewrite.py
 python3 tests/test_workbench.py
 python3 tests/test_evidence.py
 python3 tools/benchmark.py

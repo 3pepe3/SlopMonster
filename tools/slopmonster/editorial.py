@@ -72,7 +72,7 @@ def claim_shifts(before, after, lang='en'):
 
 def differences(before_text, after_text, lang='en'):
     """Retain the source spans for both terminal review and machine output."""
-    from .meaning import facts
+    from .meaning import facts, split_clocks
     original, edited = before_text.splitlines(), after_text.splitlines()
     result = []
     for op, i, j, k, end in difflib.SequenceMatcher(None, original, edited, autojunk=False).get_opcodes():
@@ -87,14 +87,23 @@ def differences(before_text, after_text, lang='en'):
             if category not in old_signals:
                 old_signals[category] = anchors(before, category)
                 new_signals[category] = anchors(after, category)
+        left_text, left_times = split_clocks(before, lang)
+        right_text, right_times = split_clocks(after, lang)
+        if left_times and left_times == right_times:
+            for values, prose in ((old_signals, left_text), (new_signals, right_text)):
+                values['numbers and units'] = anchors(prose, 'numbers and units')
+                values['currency and units'] = dict(signals(prose, lang))['currency and units']
         for category, old in old_signals.items():
             new = new_signals[category]
             if old != new:
                 changes.append(f"  {label_for(category, lang)}: {', '.join(old) or empty} → {', '.join(new) or empty}")
         left, right = facts(before, lang), facts(after, lang)
-        for key in ('quantities', 'terms', 'responsibility'):
+        for key in ('quantities', 'times', 'intervals', 'terms', 'responsibility'):
             old, new = left.get(key, []), right.get(key, [])
             if old != new:
+                if key == 'intervals':
+                    old = [label_for(value, lang) for value in old]
+                    new = [label_for(value, lang) for value in new]
                 changes.append(f"  {label_for(key, lang)}: {', '.join(old) or empty} → {', '.join(new) or empty}")
         if changes:
             result.append(dict(before_line=i+1, line=k+1, before=before, after=after, changes=changes))

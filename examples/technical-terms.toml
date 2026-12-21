@@ -1,0 +1,12 @@
+keep = ["Docker", "GitHub Actions"]
+
+[[term]]
+en = "staging"
+fr = "préproduction"
+es = "preproducción"
+
+[[term]]
+en = "email"
+fr = "e-mail"
+fr-CA = "courriel"
+es = "correo electrónico"

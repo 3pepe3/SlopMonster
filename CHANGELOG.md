@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Write native editions](docs/native-rewrite.md) directly from a shared brief with a technical glossary and optional voice profiles. Review each edition against the original and set aside unresolved drafts.
+
 - Check changes in named responsibilities and common written quantities. Compare three editions and look for contradictory terms without changing the six-point scale.
 - Review document patterns and local voice profiles. Use audience questions or request evidence for suggested edits.
 - Review Git changes or a folder of copy. Export structured findings and offline HTML. The [guide](docs/editorial-review.md) covers the terminal editor, MCP server and GitHub action.

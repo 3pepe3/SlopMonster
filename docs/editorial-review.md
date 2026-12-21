@@ -23,6 +23,8 @@ For model alternatives, add `--suggest` to `review`. This explicitly sends the d
 
 ## Compare three editions
 
+To create editions from one source, use [native rewrite](native-rewrite.md). The following commands check existing files.
+
 ```bash
 python3 tools/deslop.py multilingual examples/gate-sample.txt examples/gate-sample.fr.txt examples/gate-sample.es.txt
 python3 tools/deslop.py multilingual en.md fr.md es.md --fr fr-CA --es es-MX --context blog --format json
@@ -60,7 +62,7 @@ avoid = ["solution miracle"]
 "robuste" = "Nom de la méthode statistique dans le manuel"
 ```
 
-The commands `review`, `scan`, `diff`, `edit` and `multilingual` read `.slopmonster.toml` from the current directory. Use `--config PATH` for another file. Explicit `--lang` and `--context` take priority. Editions have fixed languages. See the [locale and context list](languages.md). Use literal terms in `avoid` to flag vocabulary. An exact case-insensitive match in `allow` needs a reason and makes a vocabulary hit advisory. Proof claims remain subject to review. The original scorer and MCP tools ignore project settings.
+The commands `rewrite`, `review`, `scan`, `diff`, `edit` and `multilingual` read `.slopmonster.toml` from the current directory. Use `--config PATH` for another file. Explicit `--lang` and `--context` take priority. For `rewrite`, language means the source. The `multilingual` command uses fixed language positions. See the [locale and context list](languages.md). Use literal terms in `avoid` to flag vocabulary. An exact case-insensitive match in `allow` needs a reason and makes a vocabulary hit advisory. Proof claims remain subject to review. The original scorer and MCP tools ignore project settings.
 
 ```bash
 python3 tools/deslop.py scan ./articles --lang auto --format json

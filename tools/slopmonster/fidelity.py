@@ -57,6 +57,11 @@ def signals(text, lang):
 
 # Internal identifiers are stable. Keep source excerpts verbatim in every locale.
 LABELS = {
+    'times': ('heures', 'horas'),
+    'intervals': ('délais et durées', 'plazos y duraciones'),
+    'from now': ('dans', 'dentro de'),
+    'lasting': ('durée', 'duración'),
+    'within': ('sous', 'en un plazo de'),
     'quantities': ('quantités', 'cantidades'),
     'terms': ('clauses', 'condiciones'),
     'responsibility': ('responsabilité', 'responsabilidad'),

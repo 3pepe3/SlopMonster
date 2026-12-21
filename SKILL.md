@@ -1,6 +1,6 @@
 ---
 name: slopmonster
-description: Review or rewrite English, French or Spanish copy that sounds generic or machine-written. Use for “de-slop this,” “humanize this,” or “does this sound like AI?” across emails, landing pages, READMEs and scripts. Use for comparing drafts, tailoring a résumé or cover letter to a job posting, aligning an email with a request, reviewing keyword placement, running a blind reader test, or checking text recovered from a PDF or DOCX résumé. Use for spoken-script review, rehearsal comparison, timed subtitles and local Whisper setup.
+description: Review or rewrite English, French or Spanish copy that sounds generic or machine-written. Use for “de-slop this,” “humanize this,” or “does this sound like AI?” across emails, landing pages, READMEs and scripts. Use for native rewrites across languages, technical glossaries, comparing drafts, tailoring a résumé or cover letter to a job posting, aligning an email with a request, reviewing keyword placement, running a blind reader test, or checking text recovered from a PDF or DOCX résumé. Use for spoken-script review, rehearsal comparison, timed subtitles and local Whisper setup.
 ---
 
 # SlopMonster
@@ -9,9 +9,21 @@ Match the job to the request. For a review, score the supplied copy and point to
 
 Open the [command reference](docs/commands.md) for arguments and supported formats. It also explains each exit code. The [worked examples](docs/workflows.md) pair Codex prompts with terminal commands for each audience.
 
+## Write a native edition
+
+When the user wants editions in other languages, write each from the meaning of the original. Start in the source language, whatever it is. Identify the audience, intended action and register. Record each claim with its evidence. Preserve the order of technical steps, every condition and the precise responsibility of each person. Keep commands and identifiers intact. Use the project's terminology for each region. Write fresh prose directly for each audience without using another edition as the draft. Follow explicit requests for a literal translation separately.
+
+For an automated run with an authenticated Codex CLI, follow the [native rewrite guide](docs/native-rewrite.md). Use only material authorized for that service. The [example glossary](examples/technical-terms.toml) shows how to specify protected names and local terms.
+
+```bash
+python3 tools/deslop.py rewrite examples/deployment.md --to en,fr,es --context technical --glossary examples/technical-terms.toml
+```
+
+Check the review report before handing over the editions. Flag unresolved drafts. Never trade a technical step for a better score. For example, deploying an application to staging does not imply a requirement to test it there.
+
 ## Review editions and revisions
 
-Use the [editorial review guide](docs/editorial-review.md) for a document pass, comparing all three editions, checking a local voice profile or reviewing changes in Git. For a revision, use `review --source` to see the style score alongside tracked changes. Show a conflicting promise even at 6/6. Compare editions with `multilingual` with English first, followed by French and then Spanish. Check relationships and conditions in context. A matching list of facts cannot prove equivalence.
+Use the [editorial review guide](docs/editorial-review.md) for a document pass, comparing all three editions, checking a local voice profile or reviewing changes in Git. For a revision, use `review --source` to see the style score alongside tracked changes. Show a conflicting promise even at 6/6. To check three existing editions with `multilingual`, supply English first, followed by French and then Spanish. Check relationships and conditions in context. A matching list of facts cannot prove equivalence.
 
 Treat voice measurements and document patterns as prompts to read the passage. Train a profile only on approved examples. Use the optional model suggestions only when the user wants a model pass and the material may be shared with Codex. Check every source quotation against the claim before applying an edit.
 
@@ -28,7 +40,7 @@ python3 tools/deslop.py --lines --markdown -  # pasted Markdown
 
 [The scorer](tools/deslop.py) deducts a point for each of six pattern groups that fires. It scores English by default; pass `--lang fr` or `--lang es` for French or Spanish copy, or `--lang auto` to detect the language from the text. Each language has its own catalogue, so coverage differs by language. Exit 0 means 6/6, exit 1 means a group fired and exit 2 means the input could not be scored. Advisory findings do not deduct a point. Cite the line where a finding begins. Use `--allow-proof` only after verifying every flagged numeric claim. For languages other than English, French and Spanish, give an editorial reading and skip the score. A style score cannot establish authorship.
 
-Choose the draft’s language explicitly for short text. For mixed drafts, score sections separately. Use the same language and context for the original and the final text. Aim for 6/6 in each natural equivalent when the English copy is clean. A justified finding can remain. Explain it and preserve the fact. Never translate to improve a score.
+Choose the draft’s language explicitly for short text. For mixed drafts, score sections separately. Use the same language and context for the original and the final text. Aim for 6/6 independently in each edition. A justified finding can remain. Explain it and preserve the fact. Never translate to improve a score.
 
 Use [language and context guidance](docs/languages.md) for regional advice and `--context general|marketing|email|cv|technical|blog`. Keep the author’s variety of French or Spanish and form of address. Give feedback in the draft’s language unless asked otherwise. Quote the wording, explain its effect and offer a concrete replacement that the source supports.
 

@@ -287,8 +287,9 @@ def main():
     from functools import partial
     from slopmonster.commands import FORMATS, review_cli
     from slopmonster.server import mcp_cli
+    from slopmonster.rewrite import rewrite_cli
     from slopmonster.voice import voice_cli
-    commands = {'voice': voice_cli, 'mcp': mcp_cli, 'align': align_cli, 'compare': compare_cli, 'export': export_cli,
+    commands = {'rewrite': rewrite_cli, 'voice': voice_cli, 'mcp': mcp_cli, 'align': align_cli, 'compare': compare_cli, 'export': export_cli,
                 'reader': reader_cli, 'seo': seo_cli, 'speech': speech_cli,
                 'transcribe': transcribe_cli, 'rehearsal': rehearsal_cli, 'captions': captions_cli}
     for name in ('review', 'scan', 'diff', 'multilingual', 'edit'):

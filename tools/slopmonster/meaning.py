@@ -92,9 +92,59 @@ UNIT = expression(UNITS)
 TERM = expression(TERMS)
 
 
+CLOCK = re.compile(
+    r'(?<![\w:])(?P<twelve>0?[1-9]|1[012])(?::(?P<minutes>[0-5]\d))?[^\S\n]*'
+    r'(?P<period>[ap])\.?[^\S\n]*m\.?(?!\w)'
+    r'|(?<![\w:])(?P<hour>[01]?\d|2[0-3]):(?P<minute>[0-5]\d)(?![\d:])'
+    r'|(?<!\w)(?P<french>\d{1,2})[^\S\n]*h(?:[^\S\n]*(?P<minute_fr>[0-5]\d))?(?!\w)',
+    re.I,
+)
+DURATION = re.compile(
+    r'\b(?:pendant|durant|dans|depuis|dure|durera|durée(?: de)?|en|sur|sous|'
+    r'for|within|lasts?|during|durante|dentro de|dura|por)\s*$', re.I)
+INTERVAL = {
+    'fr': {'from now': r'dans', 'lasting': r'pendant|durant|dure|durera|durée de', 'within': r'sous'},
+    'en': {'from now': r'in', 'lasting': r'for|lasting|lasts?', 'within': r'within'},
+    'es': {'from now': r'dentro de|en', 'lasting': r'durante|por|dura', 'within': r'en un plazo de'},
+}
+
+
+def interval_kind(text, match, lang):
+    """Distinguish time until an event from its duration, even with identical numbers."""
+    unit = UNIT.match(text[match.end():].lstrip())
+    if not unit or canonical(unit[0], UNITS) not in {'minute', 'hour'}:
+        return None
+    prefix = text[max(0, match.start()-32):match.start()]
+    for kind, cue in INTERVAL[lang].items():
+        if re.search(r'\b(?:' + cue + r')\s+$', prefix):
+            return kind
+    return None
+
+
+def split_clocks(text, lang):
+    """Separate clock values from quantities without changing the displayed copy."""
+    times = []
+
+    def clock(m):
+        minute = m['minutes'] or m['minute'] or m['minute_fr'] or '00'
+        if m['twelve']:
+            hour = int(m['twelve']) % 12 + (12 if m['period'].lower() == 'p' else 0)
+        else:
+            hour = int(m['hour'] or m['french'])
+        if m['french'] and (lang != 'fr' or hour > 23 or DURATION.search(text[max(0, m.start()-32):m.start()])):
+            return f'{hour} h' + (f' {int(minute)} minutes' if minute != '00' else '')
+        times.append(f'{hour:02}:{minute}')
+        return ' '
+
+    return CLOCK.sub(clock, text), times
+
+
 def facts(text, lang):
     text = nfc(text).replace("'", "’")
     out = defaultdict(list)
+    text, times = split_clocks(text, lang)
+    if times:
+        out['times'] = times
     words, quantity = quantity_rules(lang)
     dates = {word: DAYS['en'].split()[i] for i, word in enumerate(DAYS[lang].split())}
     dates.update({word: MONTHS['en'].split()[i] for i, word in enumerate(MONTHS[lang].split())})
@@ -112,6 +162,9 @@ def facts(text, lang):
         else:
             value = re.sub(r'[.,](?=\d{3}(?:[.,]|$))', '', token).replace(',', '.')
         out['quantities'].append(value)
+        relation = interval_kind(normalized, m, lang)
+        if relation:
+            out['intervals'].append(relation)
     for m in re.finditer(r'[$€£¥₹%]|' + UNIT.pattern, text, re.I):
         if m[0] in '$€£¥₹%':
             unit = {'€': 'EUR', '£': 'GBP'}.get(m[0], m[0])

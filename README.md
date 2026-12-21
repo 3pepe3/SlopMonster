@@ -8,6 +8,12 @@ Created by Jack Roberts. This fork keeps the original artwork and MIT licence. [
 
 ## New in the source checkout
 
+[Write native editions](docs/native-rewrite.md) from a single original in any supported language. Each writer starts from a factual brief. A separate review checks the finished text against the source. This example sends a short technical instruction to the authenticated Codex CLI and writes the results to a new folder.
+
+```bash
+python3 tools/deslop.py rewrite examples/deployment.md --to en,fr,es --context technical --glossary examples/technical-terms.toml
+```
+
 [Review an edit](docs/editorial-review.md) even when both versions score 6/6. Check who pays whom, compare facts across translations or review only the lines changed in Git. You can also learn a local voice profile from approved examples. The [benchmark](docs/benchmark.md) separates generated checks from independent evaluation.
 
 ```bash

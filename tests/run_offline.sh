@@ -6,7 +6,7 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 --version
 git --version
 command -v pdftotext >/dev/null || { echo 'Install Poppler for the PDF checks.' >&2; exit 2; }
-for suite in deslop languages multilingual parity meaning workbench evidence skill_paths editorial review speech install_release setup_whisper install_tui; do
+for suite in deslop languages multilingual parity meaning rewrite workbench evidence skill_paths editorial review speech install_release setup_whisper install_tui; do
     echo "Running tests/test_${suite}.py"
     python3 "tests/test_${suite}.py"
 done
