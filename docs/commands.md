@@ -4,6 +4,10 @@
 
 Run from the checkout root with Python 3. Most commands run locally with the Python standard library. PDF extraction also needs Poppler’s `pdftotext` on PATH. To transcribe audio, install the optional audio dependencies and provide a local Whisper model. If you already have word-timed JSON, you can compare a rehearsal and export captions with standard Python. The reader and cleanse use an authenticated Codex CLI. In examples below, filenames such as `draft.md` stand for your own documents. Use `python3 tools/deslop.py COMMAND --help` for a subcommand, or omit `COMMAND` for scorer help.
 
+## Editorial review
+
+[Review commands, report formats and settings](editorial-review.md) cover `review`, `multilingual`, `voice learn`, `voice check`, `edit`, `scan`, `diff` and `mcp`. The guide also covers the [rule exporter](../tools/export_rules.py). See [benchmark results](benchmark.md) for the evaluation command.
+
 ## Score
 
 ```bash
@@ -21,6 +25,7 @@ A clean score exits 0. A blocking group exits 1. Empty input, unreadable files a
 | `-` or `--text` | Read plain text from stdin or treat the supplied argument as literal copy. |
 | `--markdown` | Extract Markdown prose from any input. The scorer skips images and struck text along with code samples. |
 | `--view ID` | Score the first matching HTML element. Use explicitly closed tags for a reliable subtree boundary. Extraction skips scripts, styles, templates, the head and HTML-hidden elements. CSS and JavaScript require a browser. |
+| `--format` | Select `text`, `json`, `html`, `sarif` or `github`. Structured output includes locations automatically. |
 | `--lines` | Print the source line and location of each finding. A multi-line match points to its start. |
 | `--allow-proof` | Report all proof hits as advisory for this run. Other groups still count. |
 | `--lang CODE` | Choose `en` (default), `fr`, `fr-FR`, `fr-CA`, `es`, `es-ES`, `es-419`, `es-MX` or `auto`. |
@@ -35,7 +40,7 @@ python3 tools/deslop.py compare original.md edited.md
 python3 tools/deslop.py compare --lang fr original.md edited.md
 ```
 
-The report shows changed passages and their line numbers. It checks numbers, currency, units, calendar terms, commitments, links, placeholders, quotes and qualifiers. French and Spanish checks include forms of address. English mode also recognizes French and Spanish weekday names. It also flags word changes that suggest stronger ownership, a later delivery stage or credit transferred from a team to an individual. It reads raw UTF-8 text so a changed link destination is visible. One file may be `-` for stdin. Exit 1 means inspect the listed passages. Exit 0 means no tracked difference fired. Other changes in meaning can pass. Invalid input exits 2. [Comparison handler](../tools/slopmonster/editorial.py)
+The report shows changed passages and their line numbers. It checks digits, common number words, selected payer and recipient roles, currency, units, calendar terms, commitments, links, placeholders, quotes and qualifiers. French and Spanish checks include forms of address. English mode also recognizes French and Spanish weekday names. It also flags word changes that suggest stronger ownership, a later delivery stage or credit transferred from a team to an individual. It reads raw UTF-8 text so a changed link destination is visible. One file may be `-` for stdin. Exit 1 means inspect the listed passages. Exit 0 means no tracked difference fired. Other changes in meaning can pass. Invalid input exits 2. [Comparison handler](../tools/slopmonster/editorial.py)
 
 ## Align with a brief
 
@@ -78,7 +83,7 @@ python3 tools/deslop.py reader email reply.txt --brief request.txt
 python3 tools/deslop.py reader blog article.md
 ```
 
-The first call receives fixed audience questions and the finished draft. A job reader looks for ownership and outcomes. An email reader looks for the actor, action and deadline. A blog reader looks for a question and its answer. An answered item needs a quote the CLI can find verbatim. An unclear item has an empty quote.
+The first call receives fixed audience questions and the finished draft. A job reader looks for ownership and outcomes. An email reader looks for the actor, action and deadline. A blog reader looks for a question, its answer and a useful takeaway. The `recruiter` audience asks about fit and evidence as well as ownership. A `customer` checks the offer and its terms before deciding what to do next. A `developer` needs setup instructions and a way to verify the result. An `executive` looks for a decision, its cost and a deadline. The report lists unanswered questions separately. An answered item needs a quote the CLI can find verbatim. An unclear item has an empty quote.
 
 With `--brief`, a second call receives the brief and the frozen answers. Its statuses are `consistent`, `conflict`, `gap` and `unspecified`. Read the quotes to judge whether the interpretation follows. An exact quote can support a mistaken inference.
 
@@ -130,6 +135,10 @@ python3 tests/test_deslop.py
 python3 tests/test_languages.py
 python3 tests/test_multilingual.py
 python3 tests/test_parity.py
+python3 tests/test_meaning.py
+python3 tests/test_workbench.py
+python3 tests/test_evidence.py
+python3 tools/benchmark.py
 python3 tests/test_skill_paths.py
 python3 tests/test_editorial.py
 python3 tests/test_review.py

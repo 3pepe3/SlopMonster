@@ -57,6 +57,9 @@ def signals(text, lang):
 
 # Internal identifiers are stable. Keep source excerpts verbatim in every locale.
 LABELS = {
+    'quantities': ('quantités', 'cantidades'),
+    'terms': ('clauses', 'condiciones'),
+    'responsibility': ('responsabilité', 'responsabilidad'),
     'numbers and units': ('nombres et unités', 'números y unidades'),
     'calendar terms': ('dates', 'fechas'),
     'link targets': ('liens', 'enlaces'),

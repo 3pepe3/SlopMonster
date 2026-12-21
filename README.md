@@ -6,6 +6,17 @@
 
 Created by Jack Roberts. This fork keeps the original artwork and MIT licence. [Original SlopMonster](https://github.com/ItsssssJack/SlopMonster) · [MIT licence](LICENSE)
 
+## New in the source checkout
+
+[Review an edit](docs/editorial-review.md) even when both versions score 6/6. Check who pays whom, compare facts across translations or review only the lines changed in Git. You can also learn a local voice profile from approved examples. The [benchmark](docs/benchmark.md) separates generated checks from independent evaluation.
+
+```bash
+python3 tools/deslop.py multilingual examples/gate-sample.txt examples/gate-sample.fr.txt examples/gate-sample.es.txt
+python3 tools/deslop.py review --source original.txt revision.txt --format html > review.html
+```
+
+These additions require the source checkout. The release below contains the earlier scoring tools.
+
 ## Quick start
 
 **Download the [v0.3.0 source ZIP](https://github.com/3pepe3/SlopMonster/releases/download/v0.3.0/slopmonster-0.3.0.zip) and extract it.** Run the following from the folder containing `tools/` with Python 3.11 or newer. The three examples should each score 6/6.

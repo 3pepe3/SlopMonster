@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- Check changes in named responsibilities and common written quantities. Compare three editions and look for contradictory terms without changing the six-point scale.
+- Review document patterns and local voice profiles. Use audience questions or request evidence for suggested edits.
+- Review Git changes or a folder of copy. Export structured findings and offline HTML. The [guide](docs/editorial-review.md) covers the terminal editor, MCP server and GitHub action.
+- Check Studio rule data and run the [multilingual benchmark](docs/benchmark.md).
+
 ## 0.3.0 · 2026-12-21
 
 - Score English, French and Spanish with six rule groups. English remains the default. Use `--lang auto` to see the language choice and evidence on stderr.

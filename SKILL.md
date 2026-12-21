@@ -9,6 +9,12 @@ Match the job to the request. For a review, score the supplied copy and point to
 
 Open the [command reference](docs/commands.md) for arguments and supported formats. It also explains each exit code. The [worked examples](docs/workflows.md) pair Codex prompts with terminal commands for each audience.
 
+## Review editions and revisions
+
+Use the [editorial review guide](docs/editorial-review.md) for a document pass, comparing all three editions, checking a local voice profile or reviewing changes in Git. For a revision, use `review --source` to see the style score alongside tracked changes. Show a conflicting promise even at 6/6. Compare editions with `multilingual` with English first, followed by French and then Spanish. Check relationships and conditions in context. A matching list of facts cannot prove equivalence.
+
+Treat voice measurements and document patterns as prompts to read the passage. Train a profile only on approved examples. Use the optional model suggestions only when the user wants a model pass and the material may be shared with Codex. Check every source quotation against the claim before applying an edit.
+
 ## Score the draft
 
 Resolve tool paths relative to this skill’s directory and draft paths relative to the user’s working directory. Send pasted copy through stdin. Use Markdown mode for pasted Markdown so code samples stay out of the score.
@@ -74,7 +80,7 @@ For an English voiceover, run `python3 tools/deslop.py speech` with the script p
 
 ## Test what a reader can recover
 
-When asked for a reader test, run `python3 tools/deslop.py reader job "$draft_file"` for a résumé, or select `email` or `blog` for those audiences. Use the actual PDF or DOCX when that is what the employer receives. Add `--brief "$brief_file"` when a source brief exists. Keep the first pass blind to the brief and drafting conversation.
+When asked for a reader test, run `python3 tools/deslop.py reader job "$draft_file"` for a résumé. Choose `recruiter` for a first impression of the candidate's fit. Other audiences are `customer`, `developer`, `executive`, `email` and `blog`. Use the actual PDF or DOCX when that is what the employer receives. Add `--brief "$brief_file"` when a source brief exists. Keep the first pass blind to the brief and drafting conversation.
 
 Report the answer and quote that most affect the user's decision. An unclear answer can reveal missing information or a question the author deliberately leaves open. Check the evidence before suggesting an edit. A second-pass conflict calls for reading the two quoted passages together.
 
