@@ -12,6 +12,10 @@ python3 tools/deslop.py --lang es examples/gate-sample.es.txt
 
 Choose the language explicitly for short copy and CI. With `--lang auto`, the tool prints the selected language, common-word counts and reason to stderr. A tie or no evidence selects English. For example, “La solución ideal.” has a tie because both French and Spanish use “la”. The Spanish catalogue catches the phrase with `--lang es`. Split a mixed document into sections if both languages need a score. Automatic selection chooses one language for the entire input and never guesses a region.
 
+## Write for a new audience
+
+Use [native rewrite](native-rewrite.md) to compose each edition from the same claims. Any supported language can be the source. Use [multilingual review](editorial-review.md#compare-three-editions) when all three editions already exist.
+
 ## Keep the meaning when improving the score
 
 The scorer shows a finding in context with `--lines`. The table gives possible edits for three versions of the same request. Each original scores 5/6 in the general context and each edit scores 6/6.
@@ -32,6 +36,10 @@ printf '%s\n' 'Entrega el viernes.' > "$work/antes.txt"
 printf '%s\n' 'Entrega el lunes.' > "$work/despues.txt"
 python3 tools/deslop.py compare --lang es "$work/antes.txt" "$work/despues.txt"
 ```
+
+## Compare schedules
+
+A French event starting at `21h20` starts at `9:20 pm` on a 12-hour clock. The comparison also recognizes `18h` as `6 pm`. Use `--lang fr` for French originals in `compare`. In `RDV à 18h`, the appointment starts at 6 pm. In `RDV dans 2h`, it starts in two hours. [More schedule examples](native-rewrite.md#keep-the-local-way-of-writing-time)
 
 ## Choose a context
 

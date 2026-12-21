@@ -2,13 +2,13 @@
 
 ![The five SlopMonster mascots in a line-up, from the original five rule cards](docs/img/hero.png)
 
-**Turn AI-written copy into copy a human would ship.** SlopMonster is a copy editor for Codex and a command-line scorer you can run on its own. Score English, French or Spanish drafts and check what changed in a rewrite. Find the line that needs work, edit it, then check whether the edit changed a fact or a promise.
+**Find the lines that need an edit.** SlopMonster scores drafts locally in English, French or Spanish. Use it in Codex to write a fresh edition for each audience. Then check whether a name, deadline or promise changed.
 
 Created by Jack Roberts. This fork keeps the original artwork and MIT licence. [Original SlopMonster](https://github.com/ItsssssJack/SlopMonster) · [MIT licence](LICENSE)
 
 ## Quick start
 
-**Download the [v0.3.0 source ZIP](https://github.com/3pepe3/SlopMonster/releases/download/v0.3.0/slopmonster-0.3.0.zip) and extract it.** Run the following from the folder containing `tools/` with Python 3.11 or newer. The three examples should each score 6/6.
+**Download the [v0.4.0 source ZIP](https://github.com/3pepe3/SlopMonster/releases/download/v0.4.0/slopmonster-0.4.0.zip) and extract it.** Run the following from the folder containing `tools/` with Python 3.11 or newer. The three examples should each score 6/6.
 
 ```bash
 python3 tools/deslop.py examples/gate-sample.txt
@@ -18,7 +18,23 @@ python3 tools/deslop.py --lang es examples/gate-sample.es.txt
 
 [Choose a language, region and writing context](docs/languages.md) · [Try this source in Codex](docs/releases.md#try-this-source-in-codex)
 
-The release installer fetches a tagged copy. Version 0.3.0 adds the language options.
+### Compare existing editions offline
+
+A 6/6 draft can still give the wrong person a job or move an appointment. Compare the three samples in the order shown. The [review guide](docs/editorial-review.md) also shows how to compare two drafts and save a private HTML report.
+
+```bash
+python3 tools/deslop.py multilingual examples/gate-sample.txt examples/gate-sample.fr.txt examples/gate-sample.es.txt
+```
+
+### Write native editions with Codex
+
+Start with one original in any supported language. Each writer works from a shared factual brief. A separate review checks each edition against the original. This example sends a technical instruction and glossary to an authenticated Codex CLI.
+
+```bash
+python3 tools/deslop.py rewrite examples/deployment.md --to en,fr,es --context technical --glossary examples/technical-terms.toml
+```
+
+Open `examples/deployment.rewrites/report.json` to see which editions passed. Each needs its own 6/6 and a check of the facts. Read any file marked `.review.` before using it. [Technical terms and regional voice](docs/native-rewrite.md) · [Clock times and durations](docs/native-rewrite.md#keep-the-local-way-of-writing-time)
 
 ### Try it in Codex
 
@@ -36,10 +52,10 @@ For your own draft, paste the text or name a file in your Codex workspace. Inclu
 
 ### Install as a Codex skill
 
-Download and extract the [v0.3.0 package](https://github.com/3pepe3/SlopMonster/releases/download/v0.3.0/slopmonster-0.3.0.zip). Open a terminal in the extracted folder and start the [interactive installer](tools/install_tui.py) with Python 3.11 or newer on Linux or macOS.
+On Linux or macOS, open a terminal in the [extracted folder](#quick-start). Start the [interactive installer](tools/install_tui.py) with Python 3.11 or newer and curses support.
 
 ```bash
-python3.12 tools/install_tui.py
+python3 tools/install_tui.py
 ```
 
 Select the Codex skill and add local transcription if you need it. You can also install Whisper on its own. Pick one or more models and a spoken language. Review the model sizes and destinations. Press `q` on the review screen to preview without downloading anything. [Interactive installation guide](docs/releases.md#interactive-setup) · [Test in a temporary directory](docs/releases.md#try-the-installer-in-isolation)
@@ -47,7 +63,7 @@ Select the Codex skill and add local transcription if you need it. You can also 
 To install the tagged skill directly, run this command from the same folder with Git installed.
 
 ```bash
-python3 tools/install_release.py v0.3.0
+python3 tools/install_release.py v0.4.0
 ```
 
 The installer prints the commit and the Codex skill directory. You can later update to the latest stable tag, return to a specific version or uninstall. [Release installation guide](docs/releases.md)
@@ -56,7 +72,7 @@ Open a fresh Codex session, check that `slopmonster` appears in the skill list, 
 
 ### Try the scripts in a terminal
 
-Run from this source directory with Python 3 (CI uses 3.11).
+Use Python 3.11 or newer from the extracted folder.
 
 ```bash
 python3 tools/deslop.py --lines --text 'We can streamline your review.'
@@ -94,10 +110,13 @@ Follow a handoff email from its first flagged sentence to a clean edit, then see
 | <a id="tailor-a-job-application-email-or-blog-post"></a>Check a CV or resume against a job posting | <a id="inspect-the-résumé-you-will-submit"></a>[Job application](docs/workflows.md#job-application) · Check that someone reading the PDF or Word file can find your experience and contact details. |
 | <a id="test-what-a-reader-takes-away"></a>Get a useful reply to an email | [Email](docs/workflows.md#email) · Check who acts next and whether the deadline survived the edit. |
 | <a id="check-keyword-frequency-and-placement"></a>Make a blog post easier to find and read | [Blog post](docs/workflows.md#blog-post) · Measure phrase placement and check whether the article answers its question. |
+| Learn a voice profile from approved writing | [Local voice checks](docs/editorial-review.md#learn-your-voice-locally) |
+| Check copy in a pull request | [GitHub action](docs/editorial-review.md#annotate-a-pull-request) · [Project settings](docs/editorial-review.md#project-settings-and-batch-checks) |
+| Use a local MCP client | [Server setup and tools](docs/editorial-review.md#connect-a-local-mcp-client) |
 | Review a voiceover or make subtitles | [Spoken scripts and captions](docs/spoken-scripts.md) · Rehearse a script, compare a recording and export timed captions. |
 | <a id="review-an-edit-against-its-source"></a>Run a fresh edit or investigate a failed check | <a id="the-cleanse-is-a-fresh-codex-pass"></a>[Command reference](docs/commands.md) · Look up arguments and find out what an exit code means. |
 
-## Receipts, not claims
+## Worked edits
 
 <a id="a-full-worked-example"></a>
 
@@ -110,7 +129,8 @@ The Ridgeline Roofing case follows a page from its wireframe to the finished hea
 <a id="what-this-is-built-on"></a>
 <a id="test-an-editing-prompt"></a>
 
-- [Release notes](CHANGELOG.md) — multilingual editing in v0.3.0 and the release history.
+- [Release notes](CHANGELOG.md) — native editions and review tools in v0.4.0.
+- [Benchmark](docs/benchmark.md) — generated examples and the limits of the results.
 - [Five rewrite principles](references/principles.md) — review the opening, follow the argument and check the evidence.
 - [Editorial sources and credits](references/sources.md) — trace the catalogue, editing method and original authorship.
 - [Command owners and tests](docs/commands.md#verification) — run the offline suite or choose the six-call live editing test when changing the prompt.

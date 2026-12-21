@@ -45,7 +45,7 @@ The first command scores 6/6. The comparison exits 1 and prints `calendar terms:
 
 ## Use the scorer in CI
 
-For this fork, the simplest gate is one command in a shell step. The runner needs Python 3 and a checkout containing the tools. Give the scorer each document as a file so it can select the right input format and print clickable file locations on compatible terminals.
+For this fork, the simplest gate is one command in a shell step. For a pull request, use the [action for changed lines](editorial-review.md#annotate-a-pull-request). The shell gate below checks entire files. The runner needs Python 3.11 or newer and a checkout containing the tools. Give the scorer each document as a file so it can select the right input format and print clickable file locations on compatible terminals.
 
 ```bash
 python3 tools/deslop.py --lines README.md
@@ -71,6 +71,8 @@ A consumer already using the scorer’s exit status can keep its gate. A dashboa
 
 | When you are working on… | Start here |
 | --- | --- |
+| Writing and verifying native editions | [Rewrite pipeline](../tools/slopmonster/rewrite.py) and [regression cases](../tests/test_rewrite.py) |
+| Reviewing changes and producing reports | [Review commands](../tools/slopmonster/commands.py) and [output formats](../tools/slopmonster/reports.py) |
 | Scoring and command dispatch | [Public scorer](../tools/deslop.py) |
 | The sixth rule’s patterns and false positives | [Clause-pairing checks](../tools/slopmonster/clause_pairing.py) and [scorer regression cases](../tests/test_deslop.py) |
 | Text extraction or unexpected source lines | [HTML and Markdown input handling](../tools/slopmonster/copy_input.py) |

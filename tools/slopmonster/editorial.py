@@ -70,6 +70,46 @@ def claim_shifts(before, after, lang='en'):
             yield f'  {warning} ({label_for(category, lang)}): {removed} → {introduced}'
 
 
+def differences(before_text, after_text, lang='en'):
+    """Retain the source spans for both terminal review and machine output."""
+    from .meaning import facts, split_clocks
+    original, edited = before_text.splitlines(), after_text.splitlines()
+    result = []
+    for op, i, j, k, end in difflib.SequenceMatcher(None, original, edited, autojunk=False).get_opcodes():
+        if op == 'equal':
+            continue
+        before = '\n'.join(original[i:j])
+        after = '\n'.join(edited[k:end])
+        changes = list(claim_shifts(before, after, lang))
+        empty = {'en': '(none)', 'fr': '(aucun)', 'es': '(ninguno)'}[lang]
+        old_signals, new_signals = dict(signals(before, lang)), dict(signals(after, lang))
+        for category in ANCHORS:
+            if category not in old_signals:
+                old_signals[category] = anchors(before, category)
+                new_signals[category] = anchors(after, category)
+        left_text, left_times = split_clocks(before, lang)
+        right_text, right_times = split_clocks(after, lang)
+        if left_times and left_times == right_times:
+            for values, prose in ((old_signals, left_text), (new_signals, right_text)):
+                values['numbers and units'] = anchors(prose, 'numbers and units')
+                values['currency and units'] = dict(signals(prose, lang))['currency and units']
+        for category, old in old_signals.items():
+            new = new_signals[category]
+            if old != new:
+                changes.append(f"  {label_for(category, lang)}: {', '.join(old) or empty} → {', '.join(new) or empty}")
+        left, right = facts(before, lang), facts(after, lang)
+        for key in ('quantities', 'times', 'intervals', 'terms', 'responsibility'):
+            old, new = left.get(key, []), right.get(key, [])
+            if old != new:
+                if key == 'intervals':
+                    old = [label_for(value, lang) for value in old]
+                    new = [label_for(value, lang) for value in new]
+                changes.append(f"  {label_for(key, lang)}: {', '.join(old) or empty} → {', '.join(new) or empty}")
+        if changes:
+            result.append(dict(before_line=i+1, line=k+1, before=before, after=after, changes=changes))
+    return result
+
+
 def compare_cli(argv):
     parser = argparse.ArgumentParser(prog='deslop.py compare', description='Show edits to check against the source.')
     parser.add_argument('original')
@@ -88,32 +128,15 @@ def compare_cli(argv):
     lang = base(resolve(args.lang, '\n'.join(original)))
     if lang != 'en':
         original, edited = [nfc(line) for line in original], [nfc(line) for line in edited]
-    flagged = 0
-    for op, i, j, k, end in difflib.SequenceMatcher(None, original, edited, autojunk=False).get_opcodes():
-        if op == 'equal':
-            continue
-        before = '\n'.join(original[i:j])
-        after = '\n'.join(edited[k:end])
-        changes = list(claim_shifts(before, after, lang))
-        empty = {'en': '(none)', 'fr': '(aucun)', 'es': '(ninguno)'}[lang]
-        old_signals, new_signals = dict(signals(before, lang)), dict(signals(after, lang))
-        for category in ANCHORS:
-            if category not in old_signals:
-                old_signals[category] = anchors(before, category)
-                new_signals[category] = anchors(after, category)
-        for category, old in old_signals.items():
-            new = new_signals[category]
-            if old != new:
-                changes.append(f"  {label_for(category, lang)}: {', '.join(old) or empty} → {', '.join(new) or empty}")
-        if changes:
-            flagged += 1
-            header = {'en': 'Review passage', 'fr': 'Passage à vérifier', 'es': 'Pasaje para revisar'}[lang]
-            print(f'{header} {flagged}')
-            for n in range(i, j):
-                print(f'- {args.original}:{n + 1}  {original[n]}')
-            for n in range(k, end):
-                print(f'+ {args.edited}:{n + 1}  {edited[n]}')
-            print('\n'.join(changes))
+    rows = differences('\n'.join(original), '\n'.join(edited), lang)
+    flagged = len(rows)
+    for number, row in enumerate(rows, 1):
+        header = {'en': 'Review passage', 'fr': 'Passage à vérifier', 'es': 'Pasaje para revisar'}[lang]
+        print(f'{header} {number}')
+        for sign, path, key, start in [('-', args.original, 'before', 'before_line'), ('+', args.edited, 'after', 'line')]:
+            for n, line in enumerate(row[key].splitlines(), row[start]):
+                print(f'{sign} {path}:{n}  {line}')
+        print('\n'.join(row['changes']))
     summary = {'en': 'changed passage(s) with tracked differences.',
                'fr': 'passage(s) à vérifier.', 'es': 'pasaje(s) para revisar.'}[lang]
     print(f'{flagged} {summary}')

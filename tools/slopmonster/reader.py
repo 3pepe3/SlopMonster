@@ -11,6 +11,26 @@ from .resume_export import extract
 
 
 QUESTIONS = {
+    'recruiter': {
+        'fit': 'Which role and relevant experience are clear from the opening?',
+        'evidence': 'Which accomplishment demonstrates that experience?',
+        'ownership': 'What did the candidate do personally?',
+    },
+    'customer': {
+        'offer': 'What would I receive?',
+        'terms': 'What would I pay and which limits apply?',
+        'next': 'How can I accept or decline?',
+    },
+    'developer': {
+        'setup': 'What prerequisites must I have?',
+        'steps': 'Which steps can I follow in order?',
+        'verification': 'How will I know it worked?',
+    },
+    'executive': {
+        'decision': 'What decision do you need from me?',
+        'tradeoff': 'What risk or cost would I accept?',
+        'deadline': 'When is a decision needed?',
+    },
     'job': {
         'ownership': 'What work did the candidate personally own?',
         'outcome': 'What concrete outcome does the draft attribute to the candidate’s work?',
@@ -22,6 +42,7 @@ QUESTIONS = {
     },
     'blog': {
         'question': 'What reader question does the article address?',
+        'takeaway': 'What specific insight or practical step is worth remembering?',
         'answer': 'What answer does the article give to that question?',
     },
 }
@@ -100,6 +121,11 @@ def reader_cli(argv):
                       {'draft': draft}, questions, ['answered', 'unclear'], draft)
         display('Blind reading', answers, questions)
         review = bool(warnings) or any(row['status'] == 'unclear' for row in answers.values())
+        missing = [question for key, question in questions.items() if answers[key]['status'] == 'unclear']
+        if missing:
+            print('Open questions')
+            for question in missing:
+                print(f'  - {question}')
         if brief is not None:
             checks = ask(codex, timeout, 'Compare the frozen reader answers with the brief. Quote only from the brief. '
                          'Use consistent for agreement, conflict for disagreement, gap for a requested point the '

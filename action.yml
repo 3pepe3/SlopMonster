@@ -1,0 +1,23 @@
+name: SlopMonster
+description: Annotate writing issues on added and modified lines of tracked copy
+inputs:
+  base:
+    description: Base commit available in the checkout
+    required: true
+  lang:
+    description: Language or regional variant. Leave empty to use project settings.
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - shell: bash
+      env:
+        SLOPMONSTER_BASE: ${{ inputs.base }}
+        SLOPMONSTER_LANG: ${{ inputs.lang }}
+      run: |
+        args=(diff --format github "--base=$SLOPMONSTER_BASE")
+        if [[ -n "$SLOPMONSTER_LANG" ]]; then args+=("--lang=$SLOPMONSTER_LANG"); fi
+        python3 -I -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("deslop",run_name="__main__")' "$GITHUB_ACTION_PATH/tools" "${args[@]}"

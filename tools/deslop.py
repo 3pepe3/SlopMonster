@@ -8,7 +8,7 @@ import sys
 
 from slopmonster import __version__
 from slopmonster.clause_pairing import clause_pairing
-from slopmonster.copy_input import located_text, markdown_body, markdown_content, markdown_prose, normalise, parse_page, visible_text
+from slopmonster.copy_input import markdown_prose, normalise, visible_text
 from slopmonster.editorial import align_cli, compare_cli, seo_cli
 from slopmonster.recording import captions_cli, rehearsal_cli, transcribe_cli
 from slopmonster.speech import speech_cli
@@ -132,23 +132,33 @@ PROOF = re.compile(
 
 
 MAX_SCORE = 6
+TRICOLON = (r'\b(\w{4,}),\s+(\w{4,}),\s+and\s+(\w{4,})\b',
+            r'\b(\w{4,}),\s+(\w{4,})\s+and\s+((?:\w+\s+){1,2}\w+)\s*[.!?,;:]')
 
 
-def audit(text, locate=None, boundaries=(), lang='en', context='general'):
+def audit(text, locate=None, boundaries=(), lang='en', context='general', *, event=None, allow=(), avoid=()):
     locale = lang
     lang = base(locale)
     hits = {key: [] for key in GROUPS}
 
+    def mark(group, pos, label, quote, tip=''):
+        if event:
+            event(group, pos, label, quote, tip)
+        if locate:
+            locate(pos, label)
+
     def suggest(pos, word, tip):
         hits['advice'].append((word, tip))
-        if locate:
-            locate(pos, word + ' (advisory)')
+        mark('advice', pos, word + ' (advisory)', word, tip)
 
-    def count_pattern(group, label, pattern):
+    def count_pattern(group, label, pattern, custom=False):
         counts = Counter()
         for match in re.finditer(pattern, text, re.I):
             word = match[0]
-            if softened(context, lang, word):
+            if group == 'vocab' and word.casefold() in allow:
+                suggest(match.start(), word, allow[word.casefold()])
+                continue
+            if not custom and softened(context, lang, word):
                 suggest(match.start(), word, TIPS.get(lang, {}).get(group, 'Check the literal meaning in context.'))
                 continue
             if lang != 'en':
@@ -156,10 +166,11 @@ def audit(text, locate=None, boundaries=(), lang='en', context='general'):
             else:
                 display = label
             counts[display] += 1
-            if locate:
-                locate(match.start(), display)
+            mark(group, match.start(), display, word)
         hits[group].extend(counts.items())
 
+    for word in avoid:
+        count_pattern('vocab', word, rf'(?<!\w){re.escape(word)}(?!\w)', custom=True)
     for pos, word, tip in advice(text, locale, lang):
         suggest(pos, word, tip)
     if context == 'marketing':
@@ -198,23 +209,20 @@ def audit(text, locate=None, boundaries=(), lang='en', context='general'):
             if not dash_reported and window.count('—') >= 2:
                 label = 'two or more em-dashes in one sentence'
                 hits['punctuation'].append((label, window[:70].strip()))
-                if locate:
-                    locate(start + offset + window.index('—'), label)
+                mark('punctuation', start + offset + window.index('—'), label, '—')
                 dash_reported = True
             compounds = list(COMPOUND.finditer(window))
             if not compounds_reported and len(compounds) >= COMPOUND_FLOOR:
                 label = f'{len(compounds)} hyphenated compounds stacked in one sentence'
                 hits['punctuation'].append((label, ', '.join(m[0] for m in compounds[:4])))
-                if locate:
-                    locate(start + offset + compounds[0].start(), label)
+                mark('punctuation', start + offset + compounds[0].start(), label, compounds[0][0])
                 compounds_reported = True
         start += len(sentence)
 
     # Floor of 3: two semicolons in a long technical page is a style, not a tell.
     if text.count(';') > max(3, len(text) // 1200):
-        if locate:
-            for m in re.finditer(';', text):
-                locate(m.start(), 'semicolon-heavy for web copy')
+        for m in re.finditer(';', text):
+            mark('punctuation', m.start(), 'semicolon-heavy for web copy', ';')
         suffix = {'en': ' found', 'fr': '', 'es': ''}[lang]
         hits['punctuation'].append(('semicolon-heavy for web copy', str(text.count(';')) + suffix))
 
@@ -229,21 +237,21 @@ def audit(text, locate=None, boundaries=(), lang='en', context='general'):
     # flagging it would be exactly the wolf-crying that gets a linter switched
     # off. Note the shape is what is judged, not the meaning: a three-word
     # closing item ("replacement for homes") does fire, by design.
-    tricolon = ((r'\b(\w{4,}),\s+(\w{4,}),\s+and\s+(\w{4,})\b',
-                 r'\b(\w{4,}),\s+(\w{4,})\s+and\s+((?:\w+\s+){1,2}\w+)\s*[.!?,;:]')
-                if lang == 'en' else LANGUAGES[lang]['tricolon'])
+    tricolon = TRICOLON if lang == 'en' else LANGUAGES[lang]['tricolon']
     for pat in tricolon:
         for m in re.finditer(pat, text):
-            if locate:
-                locate(m.start(), 'rule-of-three list')
+            mark('rhythm', m.start(), 'rule-of-three list', m[0])
             hits['rhythm'].append(('rule-of-three list', m.group(0)[:60]))
 
     for m in (PROOF if lang == 'en' else LANGUAGES[lang]['proof']).finditer(text):
-        if locate:
-            locate(m.start(), 'possible invented proof')
+        mark('proof', m.start(), 'possible invented proof', m[0])
         hits['proof'].append(m.group(0).strip())
 
-    hits['pairing'], hits['echo'] = clause_pairing(text, locate, boundaries, lang)
+    def paired(pos, label):
+        group = 'echo' if label.endswith(' (advisory)') else 'pairing'
+        mark(group, pos, label, text[pos:pos+75])
+
+    hits['pairing'], hits['echo'] = clause_pairing(text, paired if locate or event else None, boundaries, lang)
     return hits
 
 
@@ -276,13 +284,21 @@ def report(hits, label='', allow_proof=False, lang='en'):
 
 
 def main():
-    commands = {'align': align_cli, 'compare': compare_cli, 'export': export_cli,
+    from functools import partial
+    from slopmonster.commands import FORMATS, review_cli
+    from slopmonster.server import mcp_cli
+    from slopmonster.rewrite import rewrite_cli
+    from slopmonster.voice import voice_cli
+    commands = {'rewrite': rewrite_cli, 'voice': voice_cli, 'mcp': mcp_cli, 'align': align_cli, 'compare': compare_cli, 'export': export_cli,
                 'reader': reader_cli, 'seo': seo_cli, 'speech': speech_cli,
                 'transcribe': transcribe_cli, 'rehearsal': rehearsal_cli, 'captions': captions_cli}
+    for name in ('review', 'scan', 'diff', 'multilingual', 'edit'):
+        commands[name] = partial(review_cli, name)
     if len(sys.argv) > 1 and sys.argv[1] in commands:
         return commands[sys.argv[1]](sys.argv[2:])
     parser = argparse.ArgumentParser(description="Score English, French or Spanish copy on six editing rules.",
                                      epilog=f"Other commands: {', '.join(sorted(commands))}. Use COMMAND --help for arguments.")
+    parser.add_argument('--format', choices=FORMATS, default='text', help='structured score report')
     parser.add_argument('--version', action='version', version=f'SlopMonster {__version__}')
     parser.add_argument('input', nargs='*', metavar='INPUT', help='UTF-8 file, - for plain stdin, or words with --text')
     parser.add_argument('--text', action='store_true', help='score the input as literal text')
@@ -303,8 +319,9 @@ def main():
     plain = args.text or path == '-' or suffix == '.txt'
     if args.view is not None and (plain or markdown):
         parser.error('--view requires an HTML file')
-    html_blocks = set()
-    boundaries = []
+    from slopmonster.review import extract, review
+    kind = 'draft.md' if markdown else 'draft.txt' if plain else 'draft.html'
+    label = '<text>' if args.text else ('<stdin>' if path == '-' else path)
     try:
         if args.text:
             source = ' '.join(args.input)
@@ -312,22 +329,20 @@ def main():
             source = sys.stdin.buffer.read().decode('utf-8')
         else:
             source = Path(path).read_text(encoding='utf-8')
+        if args.format != 'text':
+            from slopmonster.reports import render
+            row = review(source, kind, args.lang, args.context, view=args.view, allow_proof=args.allow_proof,
+                         document=False)
+            row['path'] = label
+            render([row], args.format)
+            return int(row['review'])
         if args.lang != 'en':
             source = nfc(source)
-        if markdown or plain:
-            body = markdown_body(markdown_content(source)) if markdown else source
-            chunks = [(body, 1)]
-        else:
-            page = parse_page(source, args.view)
-            html_blocks = page.block_starts
-            chunks = list(zip(page.parts, page.locations))
-        text, line_at = located_text(chunks, boundaries, html_blocks, paragraphs=plain or markdown)
+        text, line_at, boundaries = extract(source, kind, args.view)
     except OSError as error:
         parser.exit(2, f'deslop: cannot read {path}: {error.strerror}\n')
     except ValueError as error:
         parser.exit(2, f'deslop: {error}\n')
-    if not text:
-        parser.exit(2, 'deslop: no visible copy to score — empty input\n')
 
     locale = resolve(args.lang, text)
     lang = base(locale)
@@ -339,7 +354,6 @@ def main():
 
     hits = audit(text, locate if args.lines else None, boundaries, locale, args.context)
     if findings:
-        label = '<text>' if args.text else ('<stdin>' if path == '-' else path)
         lines = source.splitlines()
         for number in sorted(findings):
             print(f"{label}:{number} [{', '.join(sorted(findings[number]))}] {lines[number - 1].strip()}")

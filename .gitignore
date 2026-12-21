@@ -41,3 +41,6 @@ __pycache__/
 .env.local
 .env.*.local
 /.codex/
+.slopmonster-voice-*.json
+# Generated drafts and reports can include original quotations.
+*.rewrites/
