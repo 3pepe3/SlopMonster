@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- Score English, French and Spanish with six rule groups. English remains the default. Use `--lang auto` to see the language choice and evidence on stderr.
+- Choose a writing context with `--context`. Regional French and Spanish suggestions are advisory. [Language guide](docs/languages.md)
+- Use `--lang` with `compare`, `align` and `seo`. Check deadlines, forms of address and changes in responsibility. CV export recognizes additional headings.
+- Run the three sample gates and the multilingual regression set from the [verification guide](docs/commands.md#verification).
+
 ## 0.2.0 · 2026-12-04
 
 - Choose the Codex skill and optional Whisper models in the [terminal installer](docs/releases.md#interactive-setup). Audio setup accepts repeated `--model` options for scripted installs.

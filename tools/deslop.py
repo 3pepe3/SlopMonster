@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Score English prose in HTML, Markdown and plain text. See --help for inputs."""
+"""Score English, French or Spanish prose in HTML, Markdown and plain text. See --help for inputs."""
 import argparse
+from collections import Counter
 from pathlib import Path
 import re
 import sys
@@ -13,6 +14,10 @@ from slopmonster.recording import captions_cli, rehearsal_cli, transcribe_cli
 from slopmonster.speech import speech_cli
 from slopmonster.reader import reader_cli
 from slopmonster.resume_export import export_cli
+from slopmonster.language_rules import LANGUAGES, root_pattern as _i18n_root_pattern
+from slopmonster.languages import add_language, base, nfc, resolve
+from slopmonster.feedback import (CONTEXTS, GROUPS, MARKETING, TIPS, TITLES,
+                                  advice, softened, translate)
 
 # ── the catalogue ────────────────────────────────────────────────────────────
 # Grouped by why they are a tell, because the fix differs per group.
@@ -129,22 +134,56 @@ PROOF = re.compile(
 MAX_SCORE = 6
 
 
-def audit(text, locate=None, boundaries=()):
-    hits = {'vocab': [], 'phrases': [], 'punctuation': [], 'rhythm': [], 'proof': []}
-    def count_pattern(group, label, pattern):
-        matches = list(re.finditer(pattern, text, re.I))
-        if matches:
-            hits[group].append((label, len(matches)))
-            if locate:
-                for m in matches:
-                    locate(m.start(), label)
+def audit(text, locate=None, boundaries=(), lang='en', context='general'):
+    locale = lang
+    lang = base(locale)
+    hits = {key: [] for key in GROUPS}
 
-    for word in VOCAB:
-        count_pattern('vocab', word, _root_pattern(word))
-    for word in VOCAB_EXACT:
-        count_pattern('vocab', word, rf"(?<!\w){re.escape(word)}(?!\w)")
-    for pattern, label in PHRASES:
+    def suggest(pos, word, tip):
+        hits['advice'].append((word, tip))
+        if locate:
+            locate(pos, word + ' (advisory)')
+
+    def count_pattern(group, label, pattern):
+        counts = Counter()
+        for match in re.finditer(pattern, text, re.I):
+            word = match[0]
+            if softened(context, lang, word):
+                suggest(match.start(), word, TIPS.get(lang, {}).get(group, 'Check the literal meaning in context.'))
+                continue
+            if lang != 'en':
+                display = word if group == 'vocab' else f'{word} — {label}'
+            else:
+                display = label
+            counts[display] += 1
+            if locate:
+                locate(match.start(), display)
+        hits[group].extend(counts.items())
+
+    for pos, word, tip in advice(text, locale, lang):
+        suggest(pos, word, tip)
+    if context == 'marketing':
+        pattern, label = MARKETING[lang]
         count_pattern('phrases', label, pattern)
+
+    # English is the default and its catalogue is untouched, so a run with
+    # no --lang scores exactly what it scored before French and Spanish
+    # existed. The other two catalogues live in language_rules.py.
+    if lang == 'en':
+        for word in VOCAB:
+            count_pattern('vocab', word, _root_pattern(word))
+        for word in VOCAB_EXACT:
+            count_pattern('vocab', word, rf"(?<!\w){re.escape(word)}(?!\w)")
+        for pattern, label in PHRASES:
+            count_pattern('phrases', label, pattern)
+    else:
+        rules = LANGUAGES[lang]
+        for word in rules['vocab']:
+            count_pattern('vocab', word, _i18n_root_pattern(word))
+        for word in rules['vocab_exact']:
+            count_pattern('vocab', word, rf"(?<!\w){re.escape(word)}(?!\w)")
+        for pattern, label in rules['phrases']:
+            count_pattern('phrases', label, pattern)
 
     # Em-dash density: two or more in one sentence reads as machine cadence.
     # Bounded to a 220-char window on purpose — UI strings (nav items, quiz options,
@@ -176,7 +215,8 @@ def audit(text, locate=None, boundaries=()):
         if locate:
             for m in re.finditer(';', text):
                 locate(m.start(), 'semicolon-heavy for web copy')
-        hits['punctuation'].append(('semicolon-heavy for web copy', f"{text.count(';')} found"))
+        suffix = {'en': ' found', 'fr': '', 'es': ''}[lang]
+        hits['punctuation'].append(('semicolon-heavy for web copy', str(text.count(';')) + suffix))
 
     # Tricolon: the rule-of-three reflex. Two shapes, deliberately narrow.
     #
@@ -189,58 +229,49 @@ def audit(text, locate=None, boundaries=()):
     # flagging it would be exactly the wolf-crying that gets a linter switched
     # off. Note the shape is what is judged, not the meaning: a three-word
     # closing item ("replacement for homes") does fire, by design.
-    for pat in (r'\b(\w{4,}),\s+(\w{4,}),\s+and\s+(\w{4,})\b',
-                r'\b(\w{4,}),\s+(\w{4,})\s+and\s+((?:\w+\s+){1,2}\w+)\s*[.!?,;:]'):
+    tricolon = ((r'\b(\w{4,}),\s+(\w{4,}),\s+and\s+(\w{4,})\b',
+                 r'\b(\w{4,}),\s+(\w{4,})\s+and\s+((?:\w+\s+){1,2}\w+)\s*[.!?,;:]')
+                if lang == 'en' else LANGUAGES[lang]['tricolon'])
+    for pat in tricolon:
         for m in re.finditer(pat, text):
             if locate:
                 locate(m.start(), 'rule-of-three list')
             hits['rhythm'].append(('rule-of-three list', m.group(0)[:60]))
 
-    for m in PROOF.finditer(text):
+    for m in (PROOF if lang == 'en' else LANGUAGES[lang]['proof']).finditer(text):
         if locate:
             locate(m.start(), 'possible invented proof')
         hits['proof'].append(m.group(0).strip())
 
-    hits['pairing'], hits['echo'] = clause_pairing(text, locate, boundaries)
+    hits['pairing'], hits['echo'] = clause_pairing(text, locate, boundaries, lang)
     return hits
 
 
-def report(hits, label='', allow_proof=False):
-    weights = {'vocab': 1, 'phrases': 1, 'punctuation': 1, 'rhythm': 1, 'proof': 1,
-               'pairing': 1, 'echo': 0}
+def report(hits, label='', allow_proof=False, lang='en'):
+    advisory = {'advice', 'echo'}
     if allow_proof:
-        # The one rule a regex cannot judge: it sees a number beside a noun, not
-        # whether you can evidence it. --allow-proof still prints the hits, but
-        # stops a true, defensible claim from blocking a green build forever.
-        weights['proof'] = 0
-    failed = [k for k, v in hits.items() if v]
-    score = MAX_SCORE - sum(weights[k] for k in failed)
-    score = max(0, score)
-
-    titles = {
-        'vocab': 'AI vocabulary',
-        'phrases': 'AI constructions',
-        'punctuation': 'punctuation cadence',
-        'rhythm': 'rule-of-three rhythm',
-        'proof': 'possible invented proof',
-        'pairing': 'aphoristic clause-pairing',
-        'echo': 'clause echo and flat splice (advisory)',
-    }
-
+        advisory.add('proof')
+    score = MAX_SCORE - sum(1 for key, items in hits.items() if items and key not in advisory)
+    titles = dict(zip(GROUPS, TITLES[lang]))
     if label:
         print(f'── {label}')
-    for k in ('proof', 'phrases', 'vocab', 'punctuation', 'rhythm', 'pairing', 'echo'):
+    for k in ('proof', 'phrases', 'vocab', 'punctuation', 'rhythm', 'pairing', 'echo', 'advice'):
         if not hits[k]:
             continue
         print(f'  {titles[k]}:')
         for item in hits[k][:8]:
-            print(f'    · {item[0] if isinstance(item, tuple) else item}'
+            print(f'    · {translate(item[0] if isinstance(item, tuple) else item, lang)}'
                   + (f'  ({item[1]})' if isinstance(item, tuple) and len(item) > 1 else ''))
         if len(hits[k]) > 8:
-            print(f'    · …and {len(hits[k]) - 8} more')
+            extra = len(hits[k]) - 8
+            print('    · ' + {'en': f'…and {extra} more', 'fr': f'…et {extra} autres', 'es': f'…y {extra} más'}[lang])
+        if k in TIPS.get(lang, {}):
+            print('    ' + TIPS[lang][k])
 
     print(f'\n  score {score}/{MAX_SCORE}', end='  ')
-    print('CLEAN' if score == MAX_SCORE else 'needs a cleanse')
+    statuses = {'en': ('CLEAN', 'needs a cleanse'), 'fr': ('AUCUN SIGNAL BLOQUANT', 'À REVOIR'),
+                'es': ('SIN ALERTAS BLOQUEANTES', 'REVISAR')}
+    print(statuses[lang][score != MAX_SCORE])
     return score
 
 
@@ -250,7 +281,7 @@ def main():
                 'transcribe': transcribe_cli, 'rehearsal': rehearsal_cli, 'captions': captions_cli}
     if len(sys.argv) > 1 and sys.argv[1] in commands:
         return commands[sys.argv[1]](sys.argv[2:])
-    parser = argparse.ArgumentParser(description="Score English copy on six editing rules.",
+    parser = argparse.ArgumentParser(description="Score English, French or Spanish copy on six editing rules.",
                                      epilog=f"Other commands: {', '.join(sorted(commands))}. Use COMMAND --help for arguments.")
     parser.add_argument('--version', action='version', version=f'SlopMonster {__version__}')
     parser.add_argument('input', nargs='*', metavar='INPUT', help='UTF-8 file, - for plain stdin, or words with --text')
@@ -258,6 +289,9 @@ def main():
     parser.add_argument('--markdown', action='store_true', help='extract Markdown prose (automatic for .md files)')
     parser.add_argument('--view', metavar='ID', help='score one HTML element by ID')
     parser.add_argument('--allow-proof', action='store_true', help='report number claims without deducting a point')
+    add_language(parser)
+    parser.add_argument('--context', choices=CONTEXTS, default='general',
+                        help='adapt style checks to the purpose of the draft')
     parser.add_argument('--lines', action='store_true', help='show the source lines containing findings')
     args = parser.parse_intermixed_args()
     if not args.input or (not args.text and len(args.input) != 1):
@@ -278,6 +312,8 @@ def main():
             source = sys.stdin.buffer.read().decode('utf-8')
         else:
             source = Path(path).read_text(encoding='utf-8')
+        if args.lang != 'en':
+            source = nfc(source)
         if markdown or plain:
             body = markdown_body(markdown_content(source)) if markdown else source
             chunks = [(body, 1)]
@@ -293,18 +329,21 @@ def main():
     if not text:
         parser.exit(2, 'deslop: no visible copy to score — empty input\n')
 
-    print(f'{len(text.split())} words of visible copy\n')
+    locale = resolve(args.lang, text)
+    lang = base(locale)
+    unit = {'en': 'words of visible copy', 'fr': 'mots visibles', 'es': 'palabras visibles'}[lang]
+    print(f'{len(text.split())} {unit}\n')
     findings = {}
     def locate(pos, label):
-        findings.setdefault(line_at(pos), set()).add(label)
+        findings.setdefault(line_at(pos), set()).add(translate(label, lang))
 
-    hits = audit(text, locate if args.lines else None, boundaries)
+    hits = audit(text, locate if args.lines else None, boundaries, locale, args.context)
     if findings:
         label = '<text>' if args.text else ('<stdin>' if path == '-' else path)
         lines = source.splitlines()
         for number in sorted(findings):
             print(f"{label}:{number} [{', '.join(sorted(findings[number]))}] {lines[number - 1].strip()}")
-    return 0 if report(hits, allow_proof=args.allow_proof) == MAX_SCORE else 1
+    return 0 if report(hits, allow_proof=args.allow_proof, lang=lang) == MAX_SCORE else 1
 
 
 if __name__ == '__main__':

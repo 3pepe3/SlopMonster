@@ -23,14 +23,19 @@ A clean score exits 0. A blocking group exits 1. Empty input, unreadable files a
 | `--view ID` | Score the first matching HTML element. Use explicitly closed tags for a reliable subtree boundary. Extraction skips scripts, styles, templates, the head and HTML-hidden elements. CSS and JavaScript require a browser. |
 | `--lines` | Print the source line and location of each finding. A multi-line match points to its start. |
 | `--allow-proof` | Report all proof hits as advisory for this run. Other groups still count. |
+| `--lang CODE` | Choose `en` (default), `fr`, `fr-FR`, `fr-CA`, `es`, `es-ES`, `es-419`, `es-MX` or `auto`. |
+| `--context NAME` | Select `general` (default), `marketing`, `email`, `cv`, `technical` or `blog` for scoring. |
+
+The scorer, `compare`, `align` and `seo` accept `--lang`. Put it after the subcommand when using one. Automatic selection counts common words in visible copy, the original for comparison, the brief for alignment or the body for SEO. It reports the choice to stderr and selects English on ties or no signal. Use explicit languages in CI. Regional advice applies to the scorer. Transcription uses `--language` separately. [Language examples and context rules](languages.md)
 
 ## Compare two drafts
 
 ```bash
 python3 tools/deslop.py compare original.md edited.md
+python3 tools/deslop.py compare --lang fr original.md edited.md
 ```
 
-The report shows changed passages and their line numbers. It checks numbers, calendar terms, links, placeholders, quotes and qualifiers. It also flags word changes that suggest stronger ownership, a later delivery stage or credit transferred from a team to an individual. It reads raw UTF-8 text so a changed link destination is visible. One file may be `-` for stdin. Exit 1 means inspect the listed passages. Exit 0 means no tracked difference fired. Other changes in meaning can pass. Invalid input exits 2. [Comparison handler](../tools/slopmonster/editorial.py)
+The report shows changed passages and their line numbers. It checks numbers, currency, units, calendar terms, commitments, links, placeholders, quotes and qualifiers. French and Spanish checks include forms of address. English mode also recognizes French and Spanish weekday names. It also flags word changes that suggest stronger ownership, a later delivery stage or credit transferred from a team to an individual. It reads raw UTF-8 text so a changed link destination is visible. One file may be `-` for stdin. Exit 1 means inspect the listed passages. Exit 0 means no tracked difference fired. Other changes in meaning can pass. Invalid input exits 2. [Comparison handler](../tools/slopmonster/editorial.py)
 
 ## Align with a brief
 
@@ -38,7 +43,7 @@ The report shows changed passages and their line numbers. It checks numbers, cal
 python3 tools/deslop.py align posting.txt cv.md --keyword 'PostgreSQL' --keyword 'incident response'
 ```
 
-Supply one or more terms. Each gets the first exact matching excerpt from each document, ignoring case and folding whitespace. A missing term prints `no exact match`. Use the scorer’s file type conventions or pass one input through stdin. Markdown inline code counts for alignment. Exit 0 includes missing matches, and invalid input exits 2. Review synonyms and the experience behind the words before adding a term.
+Supply one or more terms. Each gets the first exact matching excerpt from each document, ignoring case and folding whitespace. A missing term prints `no exact match` or its local equivalent. French mode recognizes nouns after an apostrophe in alignment and keyword checks. Use the scorer’s file type conventions or pass one input through stdin. Markdown inline code counts for alignment. Exit 0 includes missing matches, and invalid input exits 2. Review synonyms and the experience behind the words before adding a term.
 
 ## Inspect keyword use
 
@@ -48,7 +53,7 @@ python3 tools/deslop.py seo page.html --keyword 'roof repair' --keyword 'leak in
 python3 tools/deslop.py seo - --format markdown --keyword 'roof repair' < article.md
 ```
 
-The report shows up to eight frequent body words after an English stopword filter. Repeat `--keyword` for non-overlapping whole-term counts per target. Each target has its own denominator of **all body words**, including common words and headings. Two uses of “roof repair” in 100 words equal two matches per 100 words and 4% word coverage.
+The report shows up to eight frequent body words after filtering common words in the selected language. Repeat `--keyword` for non-overlapping whole-term counts per target. Each target has its own denominator of **all body words**, including common words and headings. Two uses of “roof repair” in 100 words equal two matches per 100 words and 4% word coverage.
 
 HTML title and meta description are checked separately from the body count. H1 and H2 placement is reported for HTML and Markdown. Markdown analysis skips leading YAML front matter and fenced examples. File types follow the scorer. Override with `--format html`, `markdown` or `text`. Stdin defaults to plain text. A valid report, including zero matches, exits 0. Invalid input exits 2.
 
@@ -61,7 +66,7 @@ python3 tools/deslop.py export cv.pdf --source cv.md > recovered.txt
 python3 tools/deslop.py export cv.docx --expect 'Experience' --expect 'Billing migration'
 ```
 
-Stdout contains the recovered text. Stderr reports review items. `--source` compares a UTF-8 text or Markdown original for common English section headings and visible contact details. Repeat `--expect TEXT` in the intended reading order for custom checks.
+Stdout contains the recovered text. Stderr reports review items. `--source` compares a UTF-8 text or Markdown original for common English, French and Spanish section headings and visible contact details. Repeat `--expect TEXT` in the intended reading order for custom checks.
 
 PDF uses Poppler to extract text and look for blank pages and possible columns. Each extractor invocation has a 30-second limit. Scans may require separate OCR. DOCX extraction uses Python’s standard library. Referenced headers come first, followed by body XML in document order and then referenced footers. Tables, columns and floating text boxes can warrant visual review. Exit 0 means no configured check warned. Exit 1 keeps the extracted text and reports warnings. Exit 2 means input or extraction failed. [Export handler](../tools/slopmonster/resume_export.py)
 
@@ -118,10 +123,14 @@ Use `python3 tools/install_release.py [VERSION]` for a tagged Codex installation
 
 ## Verification
 
-Run the offline checks from the repository root. Install Poppler to include the PDF fixture checks.
+Run `bash tests/run_offline.sh` from the repository root for the [same checks as CI](../tests/run_offline.sh). Use Bash, Python 3.11 or newer, Git and Poppler with `pdftotext` on PATH. The individual commands follow.
 
 ```bash
 python3 tests/test_deslop.py
+python3 tests/test_languages.py
+python3 tests/test_multilingual.py
+python3 tests/test_parity.py
+python3 tests/test_skill_paths.py
 python3 tests/test_editorial.py
 python3 tests/test_review.py
 python3 tests/test_speech.py
@@ -130,6 +139,8 @@ python3 tests/test_setup_whisper.py
 python3 tests/test_install_tui.py
 bash tests/test_cleanse.sh
 python3 tools/deslop.py examples/gate-sample.txt
+python3 tools/deslop.py --lang fr examples/gate-sample.fr.txt
+python3 tools/deslop.py --lang es examples/gate-sample.es.txt
 for page in README.md SKILL.md CHANGELOG.md docs/*.md references/*.md examples/*.md; do
   python3 tools/deslop.py "$page" || exit 1
 done

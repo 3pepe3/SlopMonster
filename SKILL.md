@@ -1,6 +1,6 @@
 ---
 name: slopmonster
-description: Review or rewrite English copy that sounds generic or machine-written. Use for “de-slop this,” “humanize this,” or “does this sound like AI?” across emails, landing pages, READMEs and scripts. Use for comparing drafts, tailoring a résumé or cover letter to a job posting, aligning an email with a request, reviewing keyword placement, running a blind reader test, or checking text recovered from a PDF or DOCX résumé. Use for spoken-script review, rehearsal comparison, timed subtitles and local Whisper setup.
+description: Review or rewrite English, French or Spanish copy that sounds generic or machine-written. Use for “de-slop this,” “humanize this,” or “does this sound like AI?” across emails, landing pages, READMEs and scripts. Use for comparing drafts, tailoring a résumé or cover letter to a job posting, aligning an email with a request, reviewing keyword placement, running a blind reader test, or checking text recovered from a PDF or DOCX résumé. Use for spoken-script review, rehearsal comparison, timed subtitles and local Whisper setup.
 ---
 
 # SlopMonster
@@ -15,10 +15,16 @@ Resolve tool paths relative to this skill’s directory and draft paths relative
 
 ```bash
 python3 tools/deslop.py --lines -             # pasted English prose
+python3 tools/deslop.py --lang fr --lines -   # pasted French prose
+python3 tools/deslop.py --lang es --lines -   # pasted Spanish prose
 python3 tools/deslop.py --lines --markdown -  # pasted Markdown
 ```
 
-[The scorer](tools/deslop.py) deducts a point for each of six English pattern groups that fires. Exit 0 means 6/6, exit 1 means a group fired and exit 2 means the input could not be scored. Advisory findings do not deduct a point. Cite the line where a finding begins. Use `--allow-proof` only after verifying every flagged numeric claim. For other languages, give an editorial reading and skip the English score. A style score cannot establish authorship.
+[The scorer](tools/deslop.py) deducts a point for each of six pattern groups that fires. It scores English by default; pass `--lang fr` or `--lang es` for French or Spanish copy, or `--lang auto` to detect the language from the text. Each language has its own catalogue, so coverage differs by language. Exit 0 means 6/6, exit 1 means a group fired and exit 2 means the input could not be scored. Advisory findings do not deduct a point. Cite the line where a finding begins. Use `--allow-proof` only after verifying every flagged numeric claim. For languages other than English, French and Spanish, give an editorial reading and skip the score. A style score cannot establish authorship.
+
+Choose the draft’s language explicitly for short text. For mixed drafts, score sections separately. Use the same language and context for the original and the final text. Aim for 6/6 in each natural equivalent when the English copy is clean. A justified finding can remain. Explain it and preserve the fact. Never translate to improve a score.
+
+Use [language and context guidance](docs/languages.md) for regional advice and `--context general|marketing|email|cv|technical|blog`. Keep the author’s variety of French or Spanish and form of address. Give feedback in the draft’s language unless asked otherwise. Quote the wording, explain its effect and offer a concrete replacement that the source supports.
 
 ## Edit the copy
 
@@ -42,7 +48,7 @@ Check the exit status before using the output. Success writes copy to stdout and
 python3 tools/deslop.py compare "$original_file" "$edited_file"
 ```
 
-Inspect the changed passages on exit 1. Look for lost qualifications, stronger ownership or a team result attributed to one person. Even on exit 0, read the closing request and check that the argument survived. Restore lost detail and score the exact copy being returned in its original format. Put the copy first. If notes are wanted, keep them to five items or fewer.
+For French or Spanish, pass `--lang fr` or `--lang es` after `compare`, `align` and `seo`. Inspect the changed passages on exit 1 from comparison. Check dates, negation, amounts, names, register and commitments manually even if no difference is flagged. Look for lost qualifications, stronger ownership or a team result attributed to one person. Even on exit 0, read the closing request and check that the argument survived. Restore lost detail and score the exact copy being returned in its original format. Put the copy first. If notes are wanted, keep them to five items or fewer.
 
 ## Tailor a draft to its reader
 
@@ -54,7 +60,7 @@ Read the brief and draft first. For a PDF or DOCX résumé, use `python3 tools/d
 
 ## Set up the skill or local transcription
 
-When someone wants to pick features in a terminal, give them the [interactive installer](tools/install_tui.py) command from a checkout containing it.
+For unreleased language support, use the [source setup](docs/releases.md#try-this-source-in-codex). The installer downloads a tag. When someone wants to pick features in a terminal, give them the [interactive installer](tools/install_tui.py) command from a checkout containing it.
 
 ```bash
 python3.12 tools/install_tui.py
