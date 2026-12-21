@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.3.0 · 2026-12-21
 
 - Score English, French and Spanish with six rule groups. English remains the default. Use `--lang auto` to see the language choice and evidence on stderr.
 - Choose a writing context with `--context`. Regional French and Spanish suggestions are advisory. [Language guide](docs/languages.md)

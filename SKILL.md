@@ -60,7 +60,7 @@ Read the brief and draft first. For a PDF or DOCX résumé, use `python3 tools/d
 
 ## Set up the skill or local transcription
 
-For unreleased language support, use the [source setup](docs/releases.md#try-this-source-in-codex). The installer downloads a tag. When someone wants to pick features in a terminal, give them the [interactive installer](tools/install_tui.py) command from a checkout containing it.
+For an isolated preview of this version, use the [source setup](docs/releases.md#try-this-source-in-codex). The installer downloads a tag. When someone wants to pick features in a terminal, give them the [interactive installer](tools/install_tui.py) command from a checkout containing it.
 
 ```bash
 python3.12 tools/install_tui.py

@@ -8,7 +8,7 @@ Created by Jack Roberts. This fork keeps the original artwork and MIT licence. [
 
 ## Quick start
 
-**For French and Spanish, use the source in this branch or its extracted ZIP.** Run the following from the folder containing `tools/` with Python 3.11 or newer. The three examples should each score 6/6.
+**Download the [v0.3.0 source ZIP](https://github.com/3pepe3/SlopMonster/releases/download/v0.3.0/slopmonster-0.3.0.zip) and extract it.** Run the following from the folder containing `tools/` with Python 3.11 or newer. The three examples should each score 6/6.
 
 ```bash
 python3 tools/deslop.py examples/gate-sample.txt
@@ -18,7 +18,7 @@ python3 tools/deslop.py --lang es examples/gate-sample.es.txt
 
 [Choose a language, region and writing context](docs/languages.md) · [Try this source in Codex](docs/releases.md#try-this-source-in-codex)
 
-The v0.2.0 installer below fetches a published tag. That version predates the language options.
+The release installer fetches a tagged copy. Version 0.3.0 adds the language options.
 
 ### Try it in Codex
 
@@ -36,7 +36,7 @@ For your own draft, paste the text or name a file in your Codex workspace. Inclu
 
 ### Install as a Codex skill
 
-Download and extract the [v0.2.0 package](https://github.com/3pepe3/SlopMonster/releases/download/v0.2.0/slopmonster-0.2.0.zip). Open a terminal in the extracted folder and start the [interactive installer](tools/install_tui.py) with Python 3.11 or newer on Linux or macOS.
+Download and extract the [v0.3.0 package](https://github.com/3pepe3/SlopMonster/releases/download/v0.3.0/slopmonster-0.3.0.zip). Open a terminal in the extracted folder and start the [interactive installer](tools/install_tui.py) with Python 3.11 or newer on Linux or macOS.
 
 ```bash
 python3.12 tools/install_tui.py
@@ -47,7 +47,7 @@ Select the Codex skill and add local transcription if you need it. You can also 
 To install the tagged skill directly, run this command from the same folder with Git installed.
 
 ```bash
-python3 tools/install_release.py v0.2.0
+python3 tools/install_release.py v0.3.0
 ```
 
 The installer prints the commit and the Codex skill directory. You can later update to the latest stable tag, return to a specific version or uninstall. [Release installation guide](docs/releases.md)
@@ -110,7 +110,7 @@ The Ridgeline Roofing case follows a page from its wireframe to the finished hea
 <a id="what-this-is-built-on"></a>
 <a id="test-an-editing-prompt"></a>
 
-- [Release notes](CHANGELOG.md) — installer changes in v0.2.0 and the release history.
+- [Release notes](CHANGELOG.md) — multilingual editing in v0.3.0 and the release history.
 - [Five rewrite principles](references/principles.md) — review the opening, follow the argument and check the evidence.
 - [Editorial sources and credits](references/sources.md) — trace the catalogue, editing method and original authorship.
 - [Command owners and tests](docs/commands.md#verification) — run the offline suite or choose the six-call live editing test when changing the prompt.

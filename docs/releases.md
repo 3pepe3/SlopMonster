@@ -1,10 +1,10 @@
 # Install a tagged SlopMonster release
 
-A tag identifies the same source files each time you download them. Version `v0.2.0` includes the interactive installer and Whisper model selection. [Version history](https://github.com/3pepe3/SlopMonster/tags) · [Release notes](../CHANGELOG.md)
+A tag identifies the same source files each time you download them. Version `v0.3.0` adds [multilingual scoring](languages.md) and keeps the interactive installer and Whisper model selection. [Version history](https://github.com/3pepe3/SlopMonster/tags) · [Release notes](../CHANGELOG.md)
 
 ## Try this source in Codex
 
-The tagged v0.2.0 skill predates multilingual scoring. To try the extracted source without replacing an installed skill, run the following from its root on Linux or macOS. This creates a separate Codex home. Keep the source directory in place while using the link.
+To try the extracted source without replacing an installed skill, run the following from its root on Linux or macOS. This creates a separate Codex home. Keep the source directory in place while using the link.
 
 ```bash
 preview=$(mktemp -d)
@@ -24,7 +24,7 @@ From a checkout that includes [the terminal installer](../tools/install_tui.py),
 python3.12 tools/install_tui.py
 ```
 
-- Use the arrow keys to move and Enter to select. Choose the **Codex skill** for writing, SEO and script review. The skill installer needs Git and downloads the latest stable tag. To pin a release, launch with `--tag v0.2.0`. Set `CODEX_HOME` to change the Codex destination.
+- Use the arrow keys to move and Enter to select. Choose the **Codex skill** for writing, SEO and script review. The skill installer needs Git and downloads the latest stable tag. To pin a release, launch with `--tag v0.3.0`. Set `CODEX_HOME` to change the Codex destination.
 - Select **Local transcription** to install Whisper. Open **Whisper models**, press Space on each model you want, then Enter to return. The list shows model file sizes. *On disk* means the expected files exist. Setup verifies their hashes before reuse. Package downloads and the shared Python environment take additional space.
 - Open **Spoken language** and type a code such as `es` to filter the list. Choose *Model default* to use English with English-only models and automatic detection with multilingual models. An explicit code must work with every selected model.
 - Choose **Review installation**. Press `a` to apply, Esc to edit or `q` to quit. The terminal prints progress and a transcription command for each model. You can reopen setup to add models. Clearing a selection skips it for this run and keeps existing files.
@@ -50,16 +50,16 @@ Keep the temporary directory while testing. The printed transcription command us
 
 ## Download a copy
 
-Download and extract the [v0.2.0 package](https://github.com/3pepe3/SlopMonster/releases/download/v0.2.0/slopmonster-0.2.0.zip) or [tar archive](https://github.com/3pepe3/SlopMonster/archive/refs/tags/v0.2.0.tar.gz). Open a terminal in the extracted folder and check the version.
+Download and extract the [v0.3.0 package](https://github.com/3pepe3/SlopMonster/releases/download/v0.3.0/slopmonster-0.3.0.zip) or [tar archive](https://github.com/3pepe3/SlopMonster/archive/refs/tags/v0.3.0.tar.gz). Open a terminal in the extracted folder and check the version.
 
 ```bash
 python3 tools/deslop.py --version
 ```
 
-The output is `SlopMonster 0.2.0`. You can run the scorer directly here. To obtain the same files using Git, run the following in a directory where you keep source checkouts.
+The output is `SlopMonster 0.3.0`. You can run the scorer directly here. To obtain the same files using Git, run the following in a directory where you keep source checkouts.
 
 ```bash
-git clone --branch v0.2.0 --depth 1 https://github.com/3pepe3/SlopMonster.git
+git clone --branch v0.3.0 --depth 1 https://github.com/3pepe3/SlopMonster.git
 ```
 
 ## Install the skill in Codex
@@ -67,7 +67,7 @@ git clone --branch v0.2.0 --depth 1 https://github.com/3pepe3/SlopMonster.git
 On Linux or macOS, use Python 3.9 or newer and Git 2.23 or newer for the installer. Run the following from the extracted archive or cloned repository. The installer fetches the exact tag from the fork and prints the tag, commit and installation path.
 
 ```bash
-python3 tools/install_release.py v0.2.0
+python3 tools/install_release.py v0.3.0
 ```
 
 The destination is `$CODEX_HOME/skills/slopmonster`, defaulting to `~/.codex/skills/slopmonster`. Open a fresh Codex session and try the [email review prompt](../README.md#try-it-in-codex). To add local transcription, follow the [Whisper setup guide](spoken-scripts.md#transcribe-a-rehearsal-locally). It includes manual instructions for the v0.1.0 archive.
@@ -84,7 +84,7 @@ python3 "$skill_dir/tools/install_release.py"
 python3 "$skill_dir/tools/deslop.py" --version
 ```
 
-For an exact version, run `python3 "$skill_dir/tools/install_release.py" 0.2.0`. The leading `v` is optional. Reopen Codex after updating. A dirty checkout or a checkout on a development branch stops the update so you can keep your edits. [Installer source](../tools/install_release.py)
+For an exact version, run `python3 "$skill_dir/tools/install_release.py" 0.3.0`. The leading `v` is optional. Reopen Codex after updating. A dirty checkout or a checkout on a development branch stops the update so you can keep your edits. [Installer source](../tools/install_release.py)
 
 ## Uninstall
 
