@@ -84,9 +84,10 @@ Use the [composite action](../action.yml) from a trusted checkout. For a fixed r
 permissions:
   contents: read
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
       fetch-depth: 0
+      persist-credentials: false
   - uses: 3pepe3/SlopMonster@v0.4.0
     with:
       base: ${{ github.event.pull_request.base.sha }}
