@@ -8,6 +8,7 @@
 - Review document patterns and local voice profiles. Use audience questions or request evidence for suggested edits.
 - Review Git changes or a folder of copy. Export structured findings and offline HTML. The [guide](docs/editorial-review.md) covers the terminal editor, MCP server and GitHub action.
 - Check Studio rule data and run the [multilingual benchmark](docs/benchmark.md).
+- Run the local server with the MCP 2.4 SDK. Verify Whisper audio decoding with PyAV 18.1.1 in CI. [Dependency maintenance](AGENTS.md#dependabot)
 
 ## 0.3.0 · 2026-12-21
 

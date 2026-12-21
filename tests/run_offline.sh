@@ -12,7 +12,7 @@ for suite in deslop languages multilingual parity meaning rewrite workbench evid
 done
 bash tests/test_cleanse.sh
 python3 tools/benchmark.py
-for page in README.md SKILL.md CHANGELOG.md docs/*.md references/*.md examples/*.md; do
+for page in README.md SKILL.md AGENTS.md CHANGELOG.md docs/*.md references/*.md examples/*.md; do
     echo "Scoring $page"
     python3 tools/deslop.py "$page"
 done

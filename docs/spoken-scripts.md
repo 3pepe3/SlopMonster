@@ -42,7 +42,7 @@ Only `transcribe` needs Whisper. From a SlopMonster checkout containing the [set
 python3.12 tools/setup_whisper.py
 ```
 
-Setup creates a private Python environment under `~/.local/share/slopmonster/whisper`, installs the [pinned audio packages](../requirements-audio.txt) and by default downloads the English `tiny.en` model (about 78 MB, plus Python packages). It verifies each model file by SHA-256, loads the model on CPU offline and prints the command for your checkout. Replace `take.wav` with your recording and pick a new output filename.
+Setup creates a private Python environment under `~/.local/share/slopmonster/whisper`, installs the [pinned audio packages](../requirements-audio.txt) and by default downloads the English `tiny.en` model (about 78 MB, plus Python packages). Whisper 1.2.1 passes `metadata_errors` to the decoder. PyAV 19.1.0 rejects that option. Keep the compatible pin until the [audio test](../tests/test_audio.py) passes on a newer combination. Setup verifies each model file by SHA-256, loads the model on CPU offline and prints the command for your checkout. Replace `take.wav` with your recording and pick a new output filename.
 
 ```bash
 audio_dir="$HOME/.local/share/slopmonster/whisper"

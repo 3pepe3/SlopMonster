@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: "15 6 * * *"
+      timezone: Europe/Paris
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: "30 6 * * *"
+      timezone: Europe/Paris
+    # Whisper 1.2.1 passes metadata_errors to av.open. Recheck on either release.
+    ignore:
+      - dependency-name: av
+        versions: [">=19.0.0,<=19.1.0"]

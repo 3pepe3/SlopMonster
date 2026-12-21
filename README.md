@@ -134,3 +134,5 @@ The Ridgeline Roofing case follows a page from its wireframe to the finished hea
 - [Five rewrite principles](references/principles.md) — review the opening, follow the argument and check the evidence.
 - [Editorial sources and credits](references/sources.md) — trace the catalogue, editing method and original authorship.
 - [Command owners and tests](docs/commands.md#verification) — run the offline suite or choose the six-call live editing test when changing the prompt.
+
+[Dependency maintenance](AGENTS.md#dependabot) · [Daily update schedule](.github/dependabot.yml)

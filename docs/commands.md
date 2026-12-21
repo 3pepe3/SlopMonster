@@ -155,13 +155,25 @@ bash tests/test_cleanse.sh
 python3 tools/deslop.py examples/gate-sample.txt
 python3 tools/deslop.py --lang fr examples/gate-sample.fr.txt
 python3 tools/deslop.py --lang es examples/gate-sample.es.txt
-for page in README.md SKILL.md CHANGELOG.md docs/*.md references/*.md examples/*.md; do
+for page in README.md SKILL.md AGENTS.md CHANGELOG.md docs/*.md references/*.md examples/*.md; do
   python3 tools/deslop.py "$page" || exit 1
 done
 ```
 
 The suites cover the writing and export commands. Installer tests also exercise release selection, model verification and keyboard navigation through review and cancellation. The sample and all documentation pages should report 6/6. [CI workflow](../.github/workflows/slop.yml) · [Score CLI](../tools/deslop.py) · [Copy extraction](../tools/slopmonster/copy_input.py)
 
-CI also runs the [local action](../action.yml) on a staged French sample and tests a real [MCP session](editorial-review.md#connect-a-local-mcp-client) after installing the optional SDK. Tag builds match the CLI version to the tag.
+CI also runs the [local action](../action.yml) on a staged French sample and tests a real [MCP session](editorial-review.md#connect-a-local-mcp-client) after installing the optional SDK. It decodes a generated WAV through Whisper without downloading a model. Tag builds match the CLI version to the tag.
+
+To reproduce the integration checks in a fresh environment, run the following from the repository root. The MCP test sends an invalid language on purpose and checks the error message.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-mcp.txt -r requirements-audio.txt
+.venv/bin/python -m pip check
+.venv/bin/python tests/test_mcp.py
+.venv/bin/python tests/test_audio.py
+```
+
+[Dependabot](../.github/dependabot.yml) checks GitHub Actions at 06:15 and Python packages at 06:30 every day in Paris. GitHub starts the checks on new PRs and on each update. Follow the [maintenance rule](../AGENTS.md#dependabot) for review and repairs. The checks run with read access. An agent or maintainer handles the merge.
 
 After editing the model prompt, `python3 tests/test_preservation.py` runs six **live Codex calls** on synthetic drafts. It checks that clean versions come back verbatim and that each paired version loses only its added opener. [Preservation cases](../tests/test_preservation.py)

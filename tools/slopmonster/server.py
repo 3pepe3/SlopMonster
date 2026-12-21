@@ -1,4 +1,5 @@
 """Local stdio tools accept content only. No path, model, network or shell operations."""
+from functools import wraps
 from typing import Any
 import argparse
 from .editorial import differences
@@ -27,11 +28,21 @@ def mcp_cli(argv):
     parser = argparse.ArgumentParser(prog='deslop.py mcp', description=__doc__)
     parser.parse_args(argv)
     try:
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server import MCPServer
+        from mcp.server.mcpserver.exceptions import ToolError
     except ImportError:
         parser.exit(2, 'Install requirements-mcp.txt in this Python environment first.\n')
-    server = FastMCP('SlopMonster')
+    def expose(tool):
+        @wraps(tool)
+        def checked(*args, **kwargs):
+            try:
+                return tool(*args, **kwargs)
+            except ValueError as error:
+                raise ToolError(str(error)) from error
+        return checked
+
+    server = MCPServer('SlopMonster')
     for tool in (score, compare, editions):
-        server.tool()(tool)
+        server.tool()(expose(tool))
     server.run(transport='stdio')
     return 0

@@ -104,7 +104,7 @@ python3 -m venv .venv
 .venv/bin/python tools/deslop.py mcp
 ```
 
-Configure the client to launch the virtual environment's Python with the absolute path to `tools/deslop.py` and the argument `mcp`. The server uses stdio. It accepts pasted content only. The tools are `score(text, lang="en", context="general", markdown=false)`, `compare(original, edited, lang="en")` and `editions(english, french, spanish)`. Comparison requires an explicit language or the default English. No tool takes a local path. To verify the session run `.venv/bin/python tests/test_mcp.py`.
+Version 0.4.0 uses the MCP Python SDK 2.x. When upgrading an existing environment, reinstall [the requirements](../requirements-mcp.txt) before launching the server. Configure the client to launch the virtual environment's Python with the absolute path to `tools/deslop.py` and the argument `mcp`. The server uses stdio. It accepts pasted content only. The tools are `score(text, lang="en", context="general", markdown=false)`, `compare(original, edited, lang="en")` and `editions(english, french, spanish)`. Comparison requires an explicit language or the default English. No tool takes a local path. To verify the session run `.venv/bin/python tests/test_mcp.py`.
 
 ## Keep Studio rules aligned
 
