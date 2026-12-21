@@ -1,6 +1,6 @@
 # Install a tagged SlopMonster release
 
-A tag identifies the same source files each time you download them. Version `v0.3.0` adds [multilingual scoring](languages.md) and keeps the interactive installer and Whisper model selection. [Version history](https://github.com/3pepe3/SlopMonster/tags) · [Release notes](../CHANGELOG.md)
+The installer reads tags from this fork, `3pepe3/SlopMonster`. If no stable tag is available, use the [isolated source setup](#try-this-source-in-codex). Version `v0.3.0` adds [multilingual scoring](languages.md) and keeps the interactive installer and Whisper model selection. [Version history](https://github.com/3pepe3/SlopMonster/tags) · [Release notes](../CHANGELOG.md)
 
 ## Try this source in Codex
 
